@@ -40,7 +40,7 @@ jobs:
   proof:
     runs-on: ubuntu-24.04
     # Leave time for smoke tests and publication after a cold build.
-    timeout-minutes: 90
+    timeout-minutes: 180
     permissions:
       contents: read
       packages: write
@@ -51,6 +51,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.event_name != 'pull_request' && github.token || '' }}
         run: sh packaging/unraid/install-web-tools.sh download Cargo.lock target/ci-web-tools
+      - name: Prepare build swap
+        if: runner.environment == 'github-hosted'
+        run: bash packaging/unraid/prepare-ci-build-swap.sh
       - name: Build the container
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
@@ -145,14 +148,14 @@ jobs:
             target/unraid-workspace-upload-proof/
           retention-days: 30
       - name: Authenticate to the container registry
-        if: github.event_name == 'push' && github.repository == 'denara/solidcraft-unraid'
+        if: github.event_name == 'push' && github.repository == 'denara/solidcraft-unraid' && !contains(github.event.head_commit.message, '[container-proof-only]')
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the tested image
-        if: github.event_name == 'push' && github.repository == 'denara/solidcraft-unraid'
+        if: github.event_name == 'push' && github.repository == 'denara/solidcraft-unraid' && !contains(github.event.head_commit.message, '[container-proof-only]')
         env:
           SOURCE_REVISION: ${{ github.sha }}
         run: |
@@ -163,6 +166,16 @@ jobs:
           docker tag solvecraft-unraid:prototype "$image:latest"
           docker push "$image:latest"
           printf 'Published `%s:latest` from `%s` after MCP, persistence and web checks.\n' "$image" "$SOURCE_REVISION" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report build memory and swap
+        if: always() && runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          free -h
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          before="$RUNNER_TEMP/solidcraft-swap-pages-before"
+          if [[ -f "$before" ]]; then
+            awk -v before="$(cat "$before")" '/^pswpout / { printf "Pages swapped out since setup: %d\n", $2 - before }' /proc/vmstat
+          fi
       - name: Container diagnostics
         if: failure()
         run: docker logs proof
