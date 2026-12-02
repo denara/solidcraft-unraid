@@ -1,4 +1,6 @@
 [package]
+# Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
+include = ["**"]
 name = "solidcraft-mcp"
 description = "SolidCraft MCP server: JSON-RPC 2.0 over stdio, driving a headless session or the running app"
 version.workspace = true
@@ -17,7 +19,7 @@ solidcraft-mcp-server = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-solidcore-record = { workspace = true }
+solidcraft-kernel-api = { workspace = true }
 # The renderer `solidcraft-cli mcp` installs, so the tests' screenshots are drawn as the server's.
 solidcraft-gpu = { workspace = true }
 # Synthetic reference pictures for the compare_picture test.

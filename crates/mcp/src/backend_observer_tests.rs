@@ -1,6 +1,6 @@
 use super::*;
 use crate::backend::Backend as _;
-use solidcore_record::Vec3;
+use solidcraft_kernel_api::Vec3;
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 

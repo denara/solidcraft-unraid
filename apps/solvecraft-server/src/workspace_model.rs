@@ -230,9 +230,10 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     out.push(FileOperation::Write(path));
                 }
             }
-            "diagnostics.profile" => {
-                if let Some(trace) = args.get("trace").and_then(Value::as_str).filter(|path| !path.trim().is_empty()) {
-                    let path = relative(root, trace).ok_or("workspace trace file name is not permitted")?;
+            "diagnostics.profile" | "motion.simulate" => {
+                let field = if id == "diagnostics.profile" { "trace" } else { "output_path" };
+                if let Some(output) = args.get(field).and_then(Value::as_str).filter(|path| !path.trim().is_empty()) {
+                    let path = relative(root, output).ok_or("workspace output file name is not permitted")?;
                     out.push(FileOperation::Write(path));
                 }
             }
@@ -248,6 +249,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             | "file.save_mesh"
             | "render.export"
             | "motion.export"
+            | "form.blend.export"
             | "parameters.export"
             | "timeline.export_script"
             | "sketch.export_dxf"
@@ -280,8 +282,9 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                 out.push(FileOperation::Write(path));
             }
         }
-        Some("execute") => {
-            if let Some(id) = args.get("command").and_then(Value::as_str) {
+        Some(tool @ ("execute" | "call_command")) => {
+            let field = if tool == "execute" { "command" } else { "id" };
+            if let Some(id) = args.get(field).and_then(Value::as_str) {
                 command(root, id, args.get("params").filter(|p| p.is_object()).unwrap_or(&Value::Null), &mut current, &mut out)?;
             }
         }

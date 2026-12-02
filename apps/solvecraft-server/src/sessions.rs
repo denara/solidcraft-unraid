@@ -13,6 +13,7 @@ use crate::audit::{Audit, Event};
 use crate::config::Config;
 
 const MAX_REPLY: u64 = 64 << 20;
+const MAX_NOTIFICATIONS_PER_REPLY: usize = 128;
 
 fn tool_error(message: &Value, error: &str) -> Value {
     json!({"jsonrpc":"2.0","id":message.get("id").cloned().unwrap_or(Value::Null),"result":{"isError":true,"content":[{"type":"text","text":error}]}})
@@ -76,6 +77,44 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.directory);
         }
+    }
+
+    async fn worker_reply(frames: &[Value]) -> Result<Option<Value>, String> {
+        let mut fixture = Fixture::new();
+        fixture.state.config.timeout = Duration::from_secs(2);
+        let lines = frames.iter().map(Value::to_string).collect::<Vec<_>>().join("\n");
+        let script = format!("#!/bin/sh\nIFS= read -r request || exit 1\ncat <<'FRAMES'\n{lines}\nFRAMES\n");
+        std::fs::write(&fixture.state.config.cli, script).unwrap();
+        let (_, worker, log_id) = fixture.state.create("2025-06-18".into()).await.unwrap();
+        fixture.state.exchange(worker, json!({"jsonrpc":"2.0","id":"ping","method":"ping"}), log_id).await
+    }
+
+    #[tokio::test]
+    async fn stdio_resource_notifications_do_not_replace_the_matching_reply() {
+        let response = json!({"jsonrpc":"2.0","id":"ping","result":{}});
+        let frames = [
+            json!({"jsonrpc":"2.0","method":"notifications/resources/list_changed"}),
+            json!({"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"solidcraft://document"}}),
+            response.clone(),
+        ];
+        assert_eq!(worker_reply(&frames).await.unwrap(), Some(response));
+    }
+
+    #[tokio::test]
+    async fn stdio_notifications_do_not_relax_response_id_matching() {
+        let frames = [
+            json!({"jsonrpc":"2.0","method":"notifications/resources/list_changed"}),
+            json!({"jsonrpc":"2.0","id":null,"result":{}}),
+            json!({"jsonrpc":"2.0","id":"ping","result":{}}),
+        ];
+        assert_eq!(worker_reply(&frames).await.unwrap_err(), "CAD response ID did not match the request");
+    }
+
+    #[tokio::test]
+    async fn stdio_resource_notifications_are_bounded() {
+        let mut frames = vec![json!({"jsonrpc":"2.0","method":"notifications/resources/list_changed"}); MAX_NOTIFICATIONS_PER_REPLY + 1];
+        frames.push(json!({"jsonrpc":"2.0","id":"ping","result":{}}));
+        assert_eq!(worker_reply(&frames).await.unwrap_err(), "CAD process exceeded the notification limit");
     }
 
     #[tokio::test]
@@ -287,6 +326,7 @@ impl Worker {
             .arg(&config.files)
             .arg("--require-allow-path")
             .arg("--quiet")
+            .arg("--all-tools")
             .current_dir(&config.files)
             .env_remove("SOLVECRAFT_MCP_TOKEN")
             .env("SOLIDCRAFT_LINK_ROOT", &config.files)
@@ -316,15 +356,33 @@ impl Worker {
             return Ok(None);
         }
         let mut line = Vec::new();
-        (&mut self.output).take(MAX_REPLY).read_until(b'\n', &mut line).await.map_err(|e| e.to_string())?;
-        if line.last() != Some(&b'\n') {
-            return Err("CAD process closed or exceeded the response limit".into());
+        // Keep one byte budget across the stdio frames. The HTTP response carries
+        // only the matching reply, while the worker may emit resource notifications first.
+        let mut remaining = MAX_REPLY;
+        for _ in 0..=MAX_NOTIFICATIONS_PER_REPLY {
+            line.clear();
+            let read = (&mut self.output).take(remaining).read_until(b'\n', &mut line).await.map_err(|e| e.to_string())?;
+            if line.last() != Some(&b'\n') {
+                return Err("CAD process closed or exceeded the response limit".into());
+            }
+            remaining -= read as u64;
+            let reply: Value = serde_json::from_slice(&line).map_err(|e| e.to_string())?;
+            if reply.get("id") == message.get("id") {
+                return Ok(Some(reply));
+            }
+            if reply.get("id").is_some()
+                || reply.get("result").is_some()
+                || reply.get("error").is_some()
+                || reply.get("jsonrpc").and_then(Value::as_str) != Some("2.0")
+                || !matches!(
+                    reply.get("method").and_then(Value::as_str),
+                    Some("notifications/resources/list_changed" | "notifications/resources/updated")
+                )
+            {
+                return Err("CAD response ID did not match the request".into());
+            }
         }
-        let reply: Value = serde_json::from_slice(&line).map_err(|e| e.to_string())?;
-        if reply.get("id") != message.get("id") {
-            return Err("CAD response ID did not match the request".into());
-        }
-        Ok(Some(reply))
+        Err("CAD process exceeded the notification limit".into())
     }
 }
 

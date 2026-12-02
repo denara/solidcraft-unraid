@@ -8,7 +8,7 @@ const ICON_FOLDER: &str = include_str!("../../../crates/look/icons/design/svg/mo
 const ICON_MODEL: &str = include_str!("../../../crates/look/icons/design/svg/model/box.svg");
 const ICON_EXPORT: &str = include_str!("../../../crates/look/icons/design/svg/model/export.svg");
 const ICON_FILE: &str = include_str!("../../../crates/look/icons/design/svg/model/library.svg");
-const ICON_PALETTE: &str = include_str!("../../../crates/look/icons/design/palette.toml");
+const ICON_PALETTE: &str = include_str!("../../../crates/color/inputs/palette.toml");
 
 // Reuse the native application's original masters and its single palette authority.
 // Convert the export master's GAP paint into real transparency, matching the

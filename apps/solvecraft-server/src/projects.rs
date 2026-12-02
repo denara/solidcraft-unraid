@@ -220,6 +220,8 @@ mod tests {
         for (index, mut call) in [
             json!({"params":{"name":"execute","arguments":{"command":"diagnostics.profile","params":{"trace":"trace.json"}}}}),
             json!({"params":{"name":"batch","arguments":{"commands":[{"id":"execute","params":{"command":"diagnostics.profile","params":{"trace":"trace.json"}}}]}}}),
+            json!({"params":{"name":"call_command","arguments":{"id":"DIAGNOSTICS.PROFILE","params":{"trace":"trace.json"}}}}),
+            json!({"params":{"name":"batch","arguments":{"commands":[{"id":"call_command","params":{"id":"diagnostics.profile","params":{"trace":"trace.json"}}}]}}}),
         ].into_iter().enumerate() {
             prepare(&root, "Demo", &mut call).unwrap();
             let ops = crate::workspace_model::operations(&root, &call, None).unwrap();
@@ -235,6 +237,23 @@ mod tests {
         for trace in ["../outside.json", "/etc/passwd", "x/.secret", "trace.json.bak"] {
             let mut call = json!({"params":{"name":"execute","arguments":{"command":"diagnostics.profile","params":{"trace":trace}}}});
             assert!(prepare(&root, "Demo", &mut call).is_err(), "{trace}");
+            let mut call = json!({"params":{"name":"call_command","arguments":{"id":"diagnostics.profile","params":{"trace":trace}}}});
+            assert!(prepare(&root, "Demo", &mut call).is_err(), "{trace}");
+        }
+        for mut call in [
+            json!({"params":{"name":"execute","arguments":{"command":"file.split_step","params":{}}}}),
+            json!({"params":{"name":"call_command","arguments":{"id":"file.split_step","params":{}}}}),
+            json!({"params":{"name":"batch","arguments":{"commands":[{"id":"call_command","params":{"id":"file.split_step","params":{}}}]}}}),
+        ] {
+            assert!(prepare(&root, "Demo", &mut call).unwrap_err().contains("multi-file STEP splitting"));
+        }
+        for (command, key) in [("motion.simulate", "output_path"), ("form.blend.export", "path")] {
+            let args = json!({"id":command,"params":{(key):"trace.json"}});
+            let mut call = json!({"params":{"name":"call_command","arguments":args}});
+            prepare(&root, "Demo", &mut call).unwrap();
+            let ops = crate::workspace_model::operations(&root, &call, None).unwrap();
+            assert_eq!(ops, vec![FileOperation::Write("Demo/trace.json".into())]);
+            assert!(crate::workspace_model::check_revisions(&root, &Default::default(), &ops, &Value::Null).is_err());
         }
         let mut read = json!({"params":{"name":"execute","arguments":{"command":"diagnostics.profile","params":{}}}});
         prepare(&root, "Demo", &mut read).unwrap();

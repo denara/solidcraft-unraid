@@ -205,7 +205,10 @@ async fn mcp(State(state): State<Arc<AppState>>, headers: HeaderMap, bytes: Byte
                     if definition.get("name").and_then(Value::as_str) == Some("open") {
                         definition["inputSchema"]["properties"]["from_workspace"] = json!({"type":"boolean","description":"Explicitly read an existing source by workspace-relative path, including legacy root files. Save it under a project-relative path before saving implicitly; the source is never overwritten outside the selected project."});
                     }
-                    if matches!(definition.get("name").and_then(Value::as_str), Some("save" | "export" | "screenshot" | "execute" | "batch")) {
+                    if matches!(
+                        definition.get("name").and_then(Value::as_str),
+                        Some("save" | "export" | "screenshot" | "execute" | "call_command" | "batch")
+                    ) {
                         definition["inputSchema"]["properties"]["expected_revisions"] = json!({"type":"object","additionalProperties":{"type":"string"},"description":"Optional map of relative output file names to revisions from workspace_list_files. Existing files require a matching revision or the session's loaded revision; conflicts retain the in-memory model."});
                     }
                 }

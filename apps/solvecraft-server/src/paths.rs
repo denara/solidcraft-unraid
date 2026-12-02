@@ -123,6 +123,19 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
         }
         "export" | "screenshot" => file_fields(root, value),
         "compare_picture" => file_operand(root, value, "reference"),
+        "call_command" => {
+            let id = value.get("id").and_then(Value::as_str).filter(|id| id.contains('.')).ok_or("call_command needs an engine command id")?;
+            let mut command = serde_json::json!({"command": id.to_ascii_lowercase()});
+            if let Some(params) = value.get_mut("params") {
+                command["params"] = params.take();
+            }
+            commands(root, &mut command, 0)?;
+            value["id"] = command["command"].take();
+            if let Some(params) = value.get_mut("params") {
+                *params = command["params"].take();
+            }
+            Ok(())
+        }
         "execute" => {
             if let Some(command) = value.get_mut("command")
                 && let Some(id) = command.as_str().filter(|id| id.contains('.'))
@@ -161,10 +174,11 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
     let args = object.get("params").cloned().unwrap_or(Value::Null);
     let (mapped, params) = match command.as_str() {
         "crash_reports" => return Err("shared desktop crash reports are unavailable through the network gateway".into()),
-        "execute" => {
-            let inner = args.get("command").and_then(Value::as_str).ok_or("an execute batch step needs command")?;
+        "execute" | "call_command" => {
+            let field = if command == "execute" { "command" } else { "id" };
+            let inner = args.get(field).and_then(Value::as_str).ok_or("a batch command step needs an engine command id")?;
             if !inner.contains('.') {
-                return Err("an execute batch step needs an engine command, not a tool alias".into());
+                return Err("a batch command step needs an engine command, not a tool alias".into());
             }
             (inner, args.get("params").filter(|p| p.is_object()).cloned().unwrap_or_else(|| serde_json::json!({})))
         }
@@ -182,9 +196,22 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
                     ("file.save", &["path", "format", "overwrite"])
                 }
                 "open" => ("doc.open", &["path", "new_tab", "up", "names", "geometry"]),
-                "export" => {
-                    ("file.export", &["path", "format", "bodies", "mesh_prefix", "effort", "velocity", "images", "name", "static", "model_uris"])
-                }
+                "export" => (
+                    "file.export",
+                    &[
+                        "path",
+                        "format",
+                        "bodies",
+                        "mesh_prefix",
+                        "effort",
+                        "velocity",
+                        "images",
+                        "name",
+                        "static",
+                        "model_uris",
+                        "lay_on_print_faces",
+                    ],
+                ),
                 _ => ("file.new", &["name", "new_tab"]),
             };
             let params = keys.iter().filter_map(|key| args.get(*key).cloned().map(|value| ((*key).to_owned(), value))).collect();
@@ -228,6 +255,10 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     // Library changes carry their own file effects; Gerber scans sibling files and plugin imports dispatch outside this gate.
                     return Err("desktop file-library and import commands are unavailable through the network gateway".into());
                 }
+                Some("file.split_step") => {
+                    // The split creates a generated set of output files which cannot be revision-checked in advance.
+                    return Err("multi-file STEP splitting is unavailable through the network gateway".into());
+                }
                 Some("doc.open") => check_open(object.get("params").unwrap_or(&Value::Null))?,
                 Some("file.save" | "file.save_as") => check_save(object.get("params").unwrap_or(&Value::Null))?,
                 _ => {}
@@ -267,6 +298,7 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some("sketch.replace" | "drawing.image.add" | "drawing.title_block.logo") => Some("file"),
                 Some("drawing.create") => Some("source"),
                 Some("sheet.export_dxf") => Some("profile"),
+                Some("motion.simulate") => Some("output_path"),
                 _ => None,
             };
             let command = object.get("command").and_then(Value::as_str);
