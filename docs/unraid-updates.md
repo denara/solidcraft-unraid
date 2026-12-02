@@ -1,5 +1,37 @@
 # Validated container updates
 
+## 2026-12-02 fixed SolidCraft v0.53.0 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)
+was fixed at 3e72c48cab23928618506027d7832d0477d56b56. The previous published snapshot was
+a5ef51f39270f206eb73cacece05663dc6cb1b1b. Fork main was already an ancestor of
+codex/unraid-mcp-web.
+
+The HTTP gateway consumes bounded resource notifications while waiting for the
+matching worker reply. Typed and batched commands use the same path and revision
+checks. Motion CSV and blended-form exports remain confined to the selected
+project. The HTTP gateway excludes STEP splitting, which computes output paths
+during execution.
+
+The [exact upstream release workflow](https://github.com/tangency-labs/solidcraft/actions/runs/46480024479) passed. Local validation
+covered 61 focused Rust tests, Clippy, licenses, and native and drawing format
+folding. The isolated candidate passed authenticated MCP, independent sessions,
+Workspace file revisions, uploads, delete/ZIP, observer, login and restart checks.
+The MCP SDK reopened a public format-64 design and preserved its parameters.
+The format-71 drawing round trip preserved its referenced PNG bytes. Chromium
+verified offline CAD, the separate window, keyboard controls, all three Workspace
+languages, fallback, remembered selection and their footer labels.
+
+Source c8a0396868fd072d9f73c9104dc21c94434418c1 passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/46852194913).
+Anonymous pulls of the source tag and latest matched at sha256:766a1db81c7452766c1d8bab8990b070dc565b585e76338f6ea941507ee21fb1.
+Transfer archive solidcraft-unraid-upstream-3e72c48c-c8a03968.tar has 482485248 bytes and SHA256 5e9b20f1aa0a44f6a19205bb1bd390bec0e478385985e8180de84fe98cace4e3.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. Two validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-11-27 fixed SolidCraft snapshot
 
 Selected a5ef51f39270f206eb73cacece05663dc6cb1b1b once, 5,923 commits after 447d683e, on codex/unraid-mcp-web.
