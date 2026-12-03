@@ -15,7 +15,7 @@ The fork is hosted at [denara/solidcraft-unraid](https://github.com/denara/solid
 The public Unraid template names a new container `SolidCraft`; the existing local Compose service,
 image tags, command names, data format and environment variables retain compatibility.
 The first prototype used upstream commit `af536a7`. The current validated snapshot is
-`3e72c48cab23928618506027d7832d0477d56b56`. See [update records](unraid-updates.md) for checks,
+`c8cf30aafdb524964e11f46a48bc2ccd4009da0f`. See [update records](unraid-updates.md) for checks,
 the transferable image archive and installation instructions for this update.
 
 For future requested updates, use the repository skill
@@ -361,9 +361,11 @@ The **Open browser CAD** button requests a separate browser window and leaves th
 workspace open. Browser settings can put that window in a new tab. The dashboard
 cannot edit models or forcibly end MCP sessions.
 
-The workspace header offers Deutsch, English (US), and Easy British English.
-The browser's supported language preference applies until a language is selected,
-with US English as the fallback. The selection stays in local browser storage.
+The Workspace language selector is available on the sign-in page and in the
+header after sign-in. It offers Deutsch, English (US), Easy British English,
+Français, Español, and Català. The first supported browser language applies
+until a language is selected, with US English as the fallback. The selection
+stays in local browser storage and applies on both pages.
 The workspace catalog under `assets/locales/pending/workspace/` is loaded only
 by the workspace. The independent CAD app uses its own language settings. The Unraid browser build
 leaves the upstream usage statistics feature disabled.

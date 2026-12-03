@@ -1,5 +1,39 @@
 # Validated container updates
 
+## 2026-12-03 fixed SolidCraft v0.54.1 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.54.1)
+was fixed at c8cf30aafdb524964e11f46a48bc2ccd4009da0f. The previous published snapshot was
+3e72c48cab23928618506027d7832d0477d56b56. Fork main was already an ancestor of
+codex/unraid-mcp-web.
+
+The Workspace language selector is available on the sign-in page and stays set
+after sign-in and reload. The six Workspace languages include French, Spanish
+and Catalan. The independent browser CAD app keeps its own language setting.
+Motion load case CSV and APNG rendering use the existing project and revision
+checks. The gateway rejects rendering modes that generate unbounded output paths.
+
+The [exact upstream release workflow](https://github.com/tangency-labs/solidcraft/actions/runs/46950447125) passed. Local validation
+covered 77 focused Rust tests, Clippy, licenses, and native and drawing format
+folding. The isolated candidate passed authenticated MCP, independent sessions,
+Workspace file revisions, uploads, delete/ZIP, observer, login and restart checks.
+The MCP SDK reopened a public format-64 design. A format-76 drawing round trip
+preserved its referenced PNG bytes in format 77. Chromium verified all six
+languages before and after sign-in, fallback, remembered selection, footer
+labels, a localized sign-in failure, keyboard controls, offline CAD and the
+separate CAD window.
+
+
+Source 298086798ecb1dc92121b1a12163f26e90f81068 passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/47108574546).
+Anonymous pulls of the source tag and latest matched at sha256:3d9d5960fb55e06dde6f667d87b182229f913ee5479cb67eaee9924067ce1cc2.
+Transfer archive solidcraft-unraid-upstream-c8cf30aa-29808679.tar has 492841984 bytes and SHA256 7a1b2557b6792723070f29d93773e175c71299d2433b069866a73663f9565b7e.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. Two validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-12-02 fixed SolidCraft v0.53.0 release
 
 The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)
