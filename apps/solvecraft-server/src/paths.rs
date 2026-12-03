@@ -298,7 +298,7 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some("sketch.replace" | "drawing.image.add" | "drawing.title_block.logo") => Some("file"),
                 Some("drawing.create") => Some("source"),
                 Some("sheet.export_dxf") => Some("profile"),
-                Some("motion.simulate") => Some("output_path"),
+                Some("motion.simulate" | "motion.load_case") => Some("output_path"),
                 _ => None,
             };
             let command = object.get("command").and_then(Value::as_str);

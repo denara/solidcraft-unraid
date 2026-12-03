@@ -23,9 +23,12 @@ fn catalog() -> &'static Catalog {
 
 fn supported(value: &str) -> Option<&'static str> {
     match value {
+        "ca" => Some("ca"),
         "de" => Some("de"),
         "en-US" => Some(DEFAULT),
         "en-GB" => Some("en-GB"),
+        "es" => Some("es"),
+        "fr" => Some("fr"),
         _ => None,
     }
 }
@@ -36,8 +39,8 @@ fn browser_match(value: &str) -> Option<&'static str> {
         return Some("en-GB");
     }
     match tag.split('-').next() {
-        Some("de") => Some("de"),
         Some("en") => Some(DEFAULT),
+        Some(language) => supported(language),
         _ => None,
     }
 }
@@ -174,9 +177,6 @@ pub(crate) fn install(doc: &Document) -> Result<(), JsValue> {
 
     if let Some(select) = doc.get_element_by_id("workspace-language").and_then(|node| node.dyn_into::<HtmlSelectElement>().ok()) {
         select.set_value(language);
-        if let Some(label) = select.parent_element() {
-            let _ = label.remove_attribute("hidden");
-        }
         let field = select.clone();
         let document = doc.clone();
         let change = Closure::<dyn FnMut(Event)>::new(move |_| {
@@ -190,6 +190,7 @@ pub(crate) fn install(doc: &Document) -> Result<(), JsValue> {
         });
         select.add_event_listener_with_callback("change", change.as_ref().unchecked_ref())?;
         change.forget();
+        select.set_disabled(false);
     }
 
     if let Some(link) = doc.get_element_by_id("open-browser-cad") {

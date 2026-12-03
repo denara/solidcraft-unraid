@@ -247,12 +247,18 @@ mod tests {
         ] {
             assert!(prepare(&root, "Demo", &mut call).unwrap_err().contains("multi-file STEP splitting"));
         }
-        for (command, key) in [("motion.simulate", "output_path"), ("form.blend.export", "path")] {
-            let args = json!({"id":command,"params":{(key):"trace.json"}});
+        std::fs::write(root.join("Demo/motion.apng"), "previous frames").unwrap();
+        for (command, key, file) in [
+            ("motion.simulate", "output_path", "trace.json"),
+            ("motion.load_case", "output_path", "trace.json"),
+            ("motion.export_animation", "path", "motion.apng"),
+            ("form.blend.export", "path", "trace.json"),
+        ] {
+            let args = json!({"id":command,"params":{(key):file}});
             let mut call = json!({"params":{"name":"call_command","arguments":args}});
             prepare(&root, "Demo", &mut call).unwrap();
             let ops = crate::workspace_model::operations(&root, &call, None).unwrap();
-            assert_eq!(ops, vec![FileOperation::Write("Demo/trace.json".into())]);
+            assert_eq!(ops, vec![FileOperation::Write(format!("Demo/{file}"))]);
             assert!(crate::workspace_model::check_revisions(&root, &Default::default(), &ops, &Value::Null).is_err());
         }
         let mut read = json!({"params":{"name":"execute","arguments":{"command":"diagnostics.profile","params":{}}}});

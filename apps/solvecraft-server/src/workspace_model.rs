@@ -230,7 +230,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     out.push(FileOperation::Write(path));
                 }
             }
-            "diagnostics.profile" | "motion.simulate" => {
+            "diagnostics.profile" | "motion.simulate" | "motion.load_case" => {
                 let field = if id == "diagnostics.profile" { "trace" } else { "output_path" };
                 if let Some(output) = args.get(field).and_then(Value::as_str).filter(|path| !path.trim().is_empty()) {
                     let path = relative(root, output).ok_or("workspace output file name is not permitted")?;
@@ -239,8 +239,9 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             }
             "motion.export_animation" => {
                 if let Some(path) = name(root, args)? {
-                    if !path.to_ascii_lowercase().ends_with(".gif") {
-                        return Err("PNG frame-directory export is not supported through the network gateway; use a .gif path".into());
+                    let lower = path.to_ascii_lowercase();
+                    if !lower.ends_with(".gif") && !lower.ends_with(".apng") {
+                        return Err("PNG frame-directory export is not supported through the network gateway; use a .gif or .apng path".into());
                     }
                     out.push(FileOperation::Write(path));
                 }

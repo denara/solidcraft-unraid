@@ -169,7 +169,7 @@ fn start(title: &str, csrf: Option<&str>) -> String {
     let title_key = message_key(title).unwrap_or_default();
     let title = escape(title);
     let mut html = format!(
-        "<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title data-ws-page=\"{title_key}\">SolidCraft · {title}</title><style>{CSS}</style></head><body><header class=\"top\"><a class=\"brand\" href=\"/workspace\"><span class=\"mark\" aria-hidden=\"true\">◇</span>SolidCraft<span class=\"brandnote\"><span data-ws-text=\"files_and_sessions\">Dateien &amp; Sitzungen</span></span></a><div class=\"topright\"><span><span data-ws-text=\"workspace_title\">Arbeitsbereich</span></span><label class=\"workspace-language\" hidden><span class=\"visuallyhidden\" data-ws-text=\"language\">Sprache</span><select id=\"workspace-language\"><option value=\"de\" lang=\"de\">Deutsch</option><option value=\"en-US\" lang=\"en-US\">English (US)</option><option value=\"en-GB\" lang=\"en-GB\">Easy British English</option></select></label>"
+        "<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title data-ws-page=\"{title_key}\">SolidCraft · {title}</title><style>{CSS}</style></head><body><header class=\"top\"><a class=\"brand\" href=\"/workspace\"><span class=\"mark\" aria-hidden=\"true\">◇</span>SolidCraft<span class=\"brandnote\"><span data-ws-text=\"files_and_sessions\">Dateien &amp; Sitzungen</span></span></a><div class=\"topright\"><span><span data-ws-text=\"workspace_title\">Arbeitsbereich</span></span><label class=\"workspace-language\"><span class=\"visuallyhidden\" data-ws-text=\"language\">Sprache</span><select id=\"workspace-language\" disabled><option value=\"de\" lang=\"de\">Deutsch</option><option value=\"en-US\" lang=\"en-US\">English (US)</option><option value=\"en-GB\" lang=\"en-GB\">Easy British English</option><option value=\"fr\" lang=\"fr\">Français</option><option value=\"es\" lang=\"es\">Español</option><option value=\"ca\" lang=\"ca\">Català</option></select></label>"
     );
     if let Some(csrf) = csrf {
         let _ = write!(
@@ -825,8 +825,14 @@ mod tests {
         let html = page(&json!({"files":[file]}), "", "");
         assert!(html.contains("id=\"open-browser-cad\" class=\"primary\" href=\"/\" target=\"_blank\" rel=\"noopener\""));
         assert!(html.contains("id=\"workspace-language\""));
-        for locale in ["de", "en-US", "en-GB"] {
-            assert!(html.contains(&format!("value=\"{locale}\" lang=\"{locale}\"")));
+        let login = login(false, "disposable-csrf");
+        let rejected = login_rejected("csrf_expired");
+        for doc in [&html, &login, &rejected] {
+            assert!(doc.contains("id=\"workspace-language\" disabled"));
+            assert!(!doc.contains("class=\"workspace-language\" hidden"));
+            for locale in ["de", "en-US", "en-GB", "fr", "es", "ca"] {
+                assert!(doc.contains(&format!("value=\"{locale}\" lang=\"{locale}\"")));
+            }
         }
         assert_eq!(html.matches("data-ws-text=\"footer_name\"").count(), 1);
         assert!(html.contains(">Arbeitsbereich für SolidCraft</a>"));

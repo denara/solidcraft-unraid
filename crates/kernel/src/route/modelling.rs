@@ -33,6 +33,9 @@ pub fn torus(center: Vec3, major: f64, minor: f64) -> Result<Body> {
 }
 
 fn primitive(p: &Primitive) -> Result<Body> {
+    if let Some(held) = super::held_kernel::run(OpKind::of_primitive(p).name(), |k| k.primitive(p)) {
+        return Ok(Body::held(held));
+    }
     match which(OpKind::of_primitive(p)) {
         Which::Solidcore => Solidcore.primitive(p),
     }
@@ -53,6 +56,9 @@ pub fn extrude_whole_sides(plane: &Plane, regions: &[Region2], start: f64, end: 
 }
 
 fn extruded(plane: &Plane, regions: &[Region2], start: f64, end: f64, sides: ExtrudeSides<'_>) -> Result<Vec<Body>> {
+    if let Some(made) = held_make_each(OpKind::Extrude, |k| k.extrude(plane, regions, start, end, sides)) {
+        return made;
+    }
     match which(OpKind::Extrude) {
         Which::Solidcore => Solidcore.extrude(plane, regions, start, end, sides),
     }
@@ -61,6 +67,9 @@ fn extruded(plane: &Plane, regions: &[Region2], start: f64, end: f64, sides: Ext
 /// The material of `regions` on `plane` (overlapping ones merged) extruded from `start` to `end`
 /// along its normal, as one body.
 pub fn extrude_planar_regions(plane: &Plane, regions: &[Region2], start: f64, end: f64) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Extrude, |k| k.extrude_material(plane, regions, start, end)) {
+        return made;
+    }
     match which(OpKind::Extrude) {
         Which::Solidcore => Solidcore.extrude_material(plane, regions, start, end),
     }
@@ -86,6 +95,9 @@ pub fn extrude_tapered_between(
     corner: DraftCorner,
 ) -> Result<Body> {
     let taper = Taper { from, to, foot, dir_sign, angle: taper, corner };
+    if let Some(made) = held_make(OpKind::Extrude, |k| k.extrude_tapered(plane, region, &taper)) {
+        return made;
+    }
     match which(OpKind::Extrude) {
         Which::Solidcore => Solidcore.extrude_tapered(plane, region, &taper),
     }
@@ -121,6 +133,9 @@ pub fn revolve_whole_sides(
 }
 
 fn revolved(plane: &Plane, regions: &[Region2], origin: Vec2, dir: Vec2, angle: f64, whole: bool, sides: RevolveSides<'_>) -> Result<Vec<Body>> {
+    if let Some(made) = held_make_each(OpKind::Revolve, |k| k.revolve(plane, regions, Axis2 { origin, dir }, angle, whole, sides)) {
+        return made;
+    }
     match which(OpKind::Revolve) {
         Which::Solidcore => Solidcore.revolve(plane, regions, Axis2 { origin, dir }, angle, whole, sides),
     }
@@ -130,15 +145,119 @@ fn revolved(plane: &Plane, regions: &[Region2], origin: Vec2, dir: Vec2, angle: 
 /// everything or an intersection of disjoint bodies. The result carries its exact history
 /// ([`Body::history`]) over the operands `[a, b]` where the kernel reports it.
 pub fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
+    if let Some(made) = held_boolean(a, b, op) {
+        return made;
+    }
     match which(OpKind::Boolean) {
         Which::Solidcore => Solidcore.boolean(a, b, op),
     }
+}
+
+/// A body the registered kernel ([`super::held_kernel`]) makes from profiles alone (a sweep, a
+/// loft), held by it, with its history renumbered and checked over no operands. `None` when no
+/// kernel is registered or it does not take the operation: solidcore runs it.
+fn held_make(
+    op: OpKind,
+    ask: impl FnOnce(
+        &dyn solidcraft_kernel_api::HeldKernel,
+    ) -> Option<std::result::Result<std::sync::Arc<dyn solidcraft_kernel_api::HeldBody>, solidcraft_kernel_api::BackendError>>,
+) -> Option<Result<Body>> {
+    super::held_kernel::run(op.name(), ask).map(made_from_nothing)
+}
+
+/// A body the registered kernel made from no operands, held, with its history renumbered and
+/// checked over none.
+fn made_from_nothing(made: std::sync::Arc<dyn solidcraft_kernel_api::HeldBody>) -> Result<Body> {
+    let result = Body::held(made);
+    match result.kernel_history(Some(&[])) {
+        Some(Ok(history)) => result.with_history(history, &[]),
+        Some(Err(e)) => Err(e),
+        None => Ok(result),
+    }
+}
+
+/// [`held_make`] for an operation that makes several bodies (an extrusion of regions that stay
+/// apart): each held by the registered kernel, with its history renumbered and checked over no
+/// operands.
+fn held_make_each(
+    op: OpKind,
+    ask: impl FnOnce(
+        &dyn solidcraft_kernel_api::HeldKernel,
+    ) -> Option<std::result::Result<Vec<std::sync::Arc<dyn solidcraft_kernel_api::HeldBody>>, solidcraft_kernel_api::BackendError>>,
+) -> Option<Result<Vec<Body>>> {
+    super::held_kernel::run(op.name(), ask).map(|made| made.into_iter().map(made_from_nothing).collect())
+}
+
+/// `op` on a body the registered kernel holds ([`super::held_kernel`]), made by that kernel and
+/// held by it, with its history renumbered and checked over `[body]`. `None` when no kernel is
+/// registered, it does not hold the body, or it does not take the operation: solidcore runs it.
+fn held_one(
+    body: &Body,
+    op: OpKind,
+    ask: impl FnOnce(
+        &dyn solidcraft_kernel_api::HeldKernel,
+        &dyn solidcraft_kernel_api::HeldBody,
+    ) -> Option<std::result::Result<std::sync::Arc<dyn solidcraft_kernel_api::HeldBody>, solidcraft_kernel_api::BackendError>>,
+) -> Option<Result<Body>> {
+    held_one_with(body, op, |k, h| ask(k, h).map(|r| r.map(|made| (made, ())))).map(|r| r.map(|(b, ())| b))
+}
+
+/// [`held_one`] for an operation that also gives back what it says of its inputs (`T`: the
+/// picks a fillet left out, say).
+fn held_one_with<T>(
+    body: &Body,
+    op: OpKind,
+    ask: impl FnOnce(
+        &dyn solidcraft_kernel_api::HeldKernel,
+        &dyn solidcraft_kernel_api::HeldBody,
+    ) -> Option<std::result::Result<(std::sync::Arc<dyn solidcraft_kernel_api::HeldBody>, T), solidcraft_kernel_api::BackendError>>,
+) -> Option<Result<(Body, T)>> {
+    let held = body.held_body()?;
+    // Only the active kernel's own bodies are its to operate on.
+    if super::held_kernel::active_backend()? != held.backend() {
+        return None;
+    }
+    let (made, extra) = super::held_kernel::run(op.name(), |k| ask(k, held))?;
+    let result = Body::held(made);
+    Some(match result.kernel_history(Some(&[body])) {
+        Some(Ok(history)) => result.with_history(history, &[body]).map(|b| (b, extra)),
+        Some(Err(e)) => Err(e),
+        None => Ok((result, extra)),
+    })
+}
+
+/// The boolean of two bodies the registered kernel holds ([`super::held_kernel`]), made by that
+/// kernel and held by it, with its history renumbered and checked over `[a, b]`. `None` when no
+/// kernel is registered, it does not hold both bodies, or it does not take the boolean: solidcore
+/// runs it then.
+fn held_boolean(a: &Body, b: &Body, op: BoolOp) -> Option<Result<Option<Body>>> {
+    let kernel = super::held_kernel::active_backend()?;
+    let ours = |b: &Body| b.held_body().is_some_and(|h| h.backend() == kernel);
+    // Neither operand the kernel's: solidcore's boolean, no fallback.
+    if !ours(a) && !ours(b) {
+        return None;
+    }
+    let made = super::held_kernel::run(OpKind::Boolean.name(), |k| match (a.held_body(), b.held_body()) {
+        // One operand another kernel's (or solidcore's): solidcore runs it, counted as a fallback.
+        (Some(ha), Some(hb)) if ours(a) && ours(b) => k.boolean(ha, hb, op),
+        _ => None,
+    })?;
+    let Some(made) = made else { return Some(Ok(None)) };
+    let body = Body::held(made);
+    Some(match body.kernel_history(Some(&[a, b])) {
+        Some(Ok(history)) => body.with_history(history, &[a, b]).map(Some),
+        Some(Err(e)) => Err(e),
+        None => Ok(Some(body)),
+    })
 }
 
 /// Constant-radius fillet of the edges nearest to the given points. A radius too large for the
 /// faces around the edges is refused with [`crate::KernelError::TooLarge`] ([`crate::fillet_max`]
 /// finds the largest that works).
 pub fn fillet(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Fillet, |k, h| k.fillet(h, edges, radius, FilletTurn::Mitre)) {
+        return made;
+    }
     match which(OpKind::Fillet) {
         Which::Solidcore => Solidcore.fillet(body, edges, radius, FilletTurn::Mitre),
     }
@@ -149,6 +268,9 @@ pub fn fillet(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
 /// them removes whole is not rounded; a single concave round running off the flat face it rolls
 /// on carries that face on.
 pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn) -> Result<(Body, Vec<Vec3>)> {
+    if let Some(made) = held_one_with(body, OpKind::Fillet, |k, h| k.fillet_removing(h, edges, radius, turn)) {
+        return made;
+    }
     match which(OpKind::Fillet) {
         Which::Solidcore => Solidcore.fillet_removing(body, edges, radius, turn),
     }
@@ -156,6 +278,9 @@ pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTur
 
 /// The fillet of each edge at its own radius (`radii` in `edges`' order), in one blend.
 pub fn fillet_each(body: &Body, edges: &[Vec3], radii: &[f64], turn: FilletTurn) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Fillet, |k, h| k.fillet_each(h, edges, radii, turn)) {
+        return made;
+    }
     match which(OpKind::Fillet) {
         Which::Solidcore => Solidcore.fillet_each(body, edges, radii, turn),
     }
@@ -164,6 +289,9 @@ pub fn fillet_each(body: &Body, edges: &[Vec3], radii: &[f64], turn: FilletTurn)
 /// Constant-radius rounds set back from the corners at the vertices nearest each point by its
 /// distance, with a patch between the rounds there.
 pub fn fillet_setback(body: &Body, edges: &[Vec3], radius: f64, setbacks: &[(Vec3, f64)]) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Fillet, |k, h| k.fillet_setback(h, edges, radius, setbacks)) {
+        return made;
+    }
     match which(OpKind::Fillet) {
         Which::Solidcore => Solidcore.fillet_setback(body, edges, radius, setbacks),
     }
@@ -172,6 +300,9 @@ pub fn fillet_setback(body: &Body, edges: &[Vec3], radius: f64, setbacks: &[(Vec
 /// [`chamfer`], and where a single concave chamfer runs off the flat face it rolls on, that face
 /// carried on.
 pub fn chamfer_carrying_face(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Chamfer, |k, h| k.chamfer_carrying_face(h, edges, distance)) {
+        return made;
+    }
     match which(OpKind::Chamfer) {
         Which::Solidcore => Solidcore.chamfer_carrying_face(body, edges, distance),
     }
@@ -179,6 +310,9 @@ pub fn chamfer_carrying_face(body: &Body, edges: &[Vec3], distance: f64) -> Resu
 
 /// [`chamfer_sides`], carrying a flat face on as [`chamfer_carrying_face`].
 pub fn chamfer_sides_carrying_face(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, flip: bool) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Chamfer, |k, h| k.chamfer_sides_carrying_face(h, edges, d1, side, flip)) {
+        return made;
+    }
     match which(OpKind::Chamfer) {
         Which::Solidcore => Solidcore.chamfer_sides_carrying_face(body, edges, d1, side, flip),
     }
@@ -186,6 +320,9 @@ pub fn chamfer_sides_carrying_face(body: &Body, edges: &[Vec3], d1: f64, side: C
 
 /// An equal chamfer of the edges nearest to the given points.
 pub fn chamfer(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Chamfer, |k, h| k.chamfer(h, edges, distance)) {
+        return made;
+    }
     match which(OpKind::Chamfer) {
         Which::Solidcore => Solidcore.chamfer(body, edges, distance),
     }
@@ -194,6 +331,9 @@ pub fn chamfer(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
 /// A chamfer with different setbacks on the two faces of each edge: `d1` along the first face
 /// (the one facing up most, the other with `flip`), the second side by distance or angle.
 pub fn chamfer_sides(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, flip: bool) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Chamfer, |k, h| k.chamfer_sides(h, edges, d1, side, flip)) {
+        return made;
+    }
     match which(OpKind::Chamfer) {
         Which::Solidcore => Solidcore.chamfer_sides(body, edges, d1, side, flip),
     }
@@ -201,6 +341,9 @@ pub fn chamfer_sides(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, fl
 
 /// The body hollowed to `thickness`, open at the faces nearest `open`.
 pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
+    if let Some(made) = held_one(b, OpKind::Shell, |k, h| k.shell(h, open, thickness)) {
+        return made;
+    }
     match which(OpKind::Shell) {
         Which::Solidcore => Solidcore.shell(b, open, thickness),
     }
@@ -208,6 +351,9 @@ pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
 
 /// A sheet thickened to `thickness`, to both sides when `symmetric`.
 pub fn thicken(body: &Body, thickness: f64, symmetric: bool) -> Result<Body> {
+    if let Some(made) = held_one(body, OpKind::Thicken, |k, h| k.thicken(h, thickness, symmetric)) {
+        return made;
+    }
     match which(OpKind::Thicken) {
         Which::Solidcore => Solidcore.thicken(body, thickness, symmetric),
     }
@@ -215,6 +361,9 @@ pub fn thicken(body: &Body, thickness: f64, symmetric: bool) -> Result<Body> {
 
 /// The faces nearest `at` moved `distance` along their normals.
 pub fn offset_faces(b: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
+    if let Some(made) = held_one(b, OpKind::OffsetFaces, |k, h| k.offset_faces(h, at, distance)) {
+        return made;
+    }
     match which(OpKind::OffsetFaces) {
         Which::Solidcore => Solidcore.offset_faces(b, at, distance),
     }
@@ -223,6 +372,9 @@ pub fn offset_faces(b: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
 /// Rotate one face's support about `axis` through `origin` by `angle` radians, then translate
 /// it. The neighbouring faces extend or trim to meet it.
 pub fn transform_face(b: &Body, at: Vec3, translate: Vec3, origin: Vec3, axis: Vec3, angle: f64) -> Result<Body> {
+    if let Some(made) = held_one(b, OpKind::TransformFace, |k, h| k.transform_face(h, at, translate, origin, axis, angle)) {
+        return made;
+    }
     match which(OpKind::TransformFace) {
         Which::Solidcore => Solidcore.transform_face(b, at, translate, origin, axis, angle),
     }
@@ -231,6 +383,9 @@ pub fn transform_face(b: &Body, at: Vec3, translate: Vec3, origin: Vec3, axis: V
 /// Tilt the faces near `faces` by `angle` about their line on the neutral plane, so that they
 /// lean in (positive angle) going along `pull`.
 pub fn draft(b: &Body, faces: &[Vec3], neutral: &Plane, pull: Vec3, angle: f64) -> Result<Body> {
+    if let Some(made) = held_one(b, OpKind::Draft, |k, h| k.draft(h, faces, neutral, pull, angle)) {
+        return made;
+    }
     match which(OpKind::Draft) {
         Which::Solidcore => Solidcore.draft(b, faces, neutral, pull, angle),
     }
@@ -293,6 +448,9 @@ pub fn sweep(plane: &Plane, region: &Region2, path: &[PathSeg]) -> Result<Body> 
 /// scale, guide rails or an orientation direction place the profile at stations along the path.
 pub fn sweep_with(plane: &Plane, region: &Region2, path: &[PathSeg], ctl: &SweepControl) -> Result<Body> {
     let (path, options) = (crate::sweep_api::spans(path), crate::sweep_api::options(ctl));
+    if let Some(made) = held_make(OpKind::Sweep, |k| k.sweep(plane, region, &path, &options)) {
+        return made;
+    }
     match which(OpKind::Sweep) {
         Which::Solidcore => Solidcore.sweep(plane, region, &path, &options),
     }
@@ -332,6 +490,9 @@ pub fn sweep_helix_radial(
 }
 
 fn helical(plane: &Plane, region: &Region2, helix: &Helix<'_>) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Sweep, |k| k.sweep_helix(plane, region, helix)) {
+        return made;
+    }
     match which(OpKind::Sweep) {
         Which::Solidcore => Solidcore.sweep_helix(plane, region, helix),
     }
@@ -346,6 +507,9 @@ pub fn loft(sections: &[(Plane, Loop2)]) -> Result<Body> {
 /// every section's curve), `fit` saying how they reshape the sections between. Without rails,
 /// the plain loft.
 pub fn loft_with_rails(sections: &[(Plane, Loop2)], rails: &[Vec<Vec3>], fit: RailFit) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Loft, |k| k.loft(sections, rails, fit)) {
+        return made;
+    }
     match which(OpKind::Loft) {
         Which::Solidcore => Solidcore.loft(sections, rails, fit),
     }
@@ -354,9 +518,25 @@ pub fn loft_with_rails(sections: &[(Plane, Loop2)], rails: &[Vec<Vec3>], fit: Ra
 /// A loft through regions with matching hole counts: hole walls are built alongside the outline
 /// and share the end caps.
 pub fn loft_regions(sections: &[(Plane, Region2)]) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Loft, |k| k.loft_regions(sections)) {
+        return made;
+    }
     match which(OpKind::Loft) {
         Which::Solidcore => Solidcore.loft_regions(sections),
     }
+}
+
+/// [`loft_regions`] where the pieces of one drawn curve are one curve for the loft (#17014),
+/// `joins` as [`crate::build::LoftJoins`] says: solidcore's runs of one curve, which another kernel
+/// has no counterpart of.
+pub fn loft_regions_joined(sections: &[(Plane, Region2)], joins: &[bool]) -> Result<Body> {
+    crate::build::loft_regions_joined(sections, joins)
+}
+
+/// [`loft_with_rails`] where the pieces of one drawn curve are one curve for the loft (#17014), as
+/// [`loft_regions_joined`].
+pub fn loft_with_rails_joined(sections: &[(Plane, Loop2)], joins: &[bool], rails: &[Vec<Vec3>], fit: RailFit) -> Result<Body> {
+    crate::build::loft_with_rails_joined(sections, joins, rails, fit)
 }
 
 /// A solid from a planar loop of straight segments to an apex point off its plane (a pyramid).
@@ -364,9 +544,23 @@ pub fn loft_to_point(plane: &Plane, lp: &Loop2, apex: Vec3) -> Result<Body> {
     loft_to_point_with_rails(plane, lp, apex, &[], RailFit::Scale)
 }
 
+/// [`loft_to_point`] with a tangent tip: the solid closes in a dome instead of a point, its walls
+/// reaching the apex tangent to the plane through it parallel to `plane`.
+pub fn loft_to_point_tangent(plane: &Plane, lp: &Loop2, apex: Vec3) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Loft, |k| k.loft_to_point_tangent(plane, lp, apex)) {
+        return made;
+    }
+    match which(OpKind::Loft) {
+        Which::Solidcore => Solidcore.loft_to_point_tangent(plane, lp, apex),
+    }
+}
+
 /// [`loft_to_point`] following one or two guide `rails` (polylines from the loop to the apex),
 /// `fit` saying how they reshape the section on the way. Without rails, the plain loft to a point.
 pub fn loft_to_point_with_rails(plane: &Plane, lp: &Loop2, apex: Vec3, rails: &[Vec<Vec3>], fit: RailFit) -> Result<Body> {
+    if let Some(made) = held_make(OpKind::Loft, |k| k.loft_to_point(plane, lp, apex, rails, fit)) {
+        return made;
+    }
     match which(OpKind::Loft) {
         Which::Solidcore => Solidcore.loft_to_point(plane, lp, apex, rails, fit),
     }
