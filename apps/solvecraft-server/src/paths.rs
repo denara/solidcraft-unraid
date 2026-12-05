@@ -109,9 +109,14 @@ fn check_save(args: &Value) -> Result<(), String> {
     Ok(())
 }
 
+pub(crate) fn is_desktop_assistant_tool(name: &str) -> bool {
+    name.starts_with("assistant_")
+}
+
 pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), String> {
     match tool {
         "crash_reports" => Err("shared desktop crash reports are unavailable through the network gateway".into()),
+        name if is_desktop_assistant_tool(name) => Err("desktop assistant tools are unavailable through the network gateway".into()),
         name if name.contains('.') => Err("dynamic plugin tools are unavailable through the network gateway; use execute for engine commands".into()),
         "open" => {
             check_open(value)?;
@@ -255,12 +260,17 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     // Library changes carry their own file effects; Gerber scans sibling files and plugin imports dispatch outside this gate.
                     return Err("desktop file-library and import commands are unavailable through the network gateway".into());
                 }
+                Some(id) if id.starts_with("generator.") || id == "file.save_all" => {
+                    return Err(
+                        "desktop generators and automatic saves are unavailable through the network gateway; use an explicit project file".into()
+                    );
+                }
                 Some("file.split_step") => {
                     // The split creates a generated set of output files which cannot be revision-checked in advance.
                     return Err("multi-file STEP splitting is unavailable through the network gateway".into());
                 }
                 Some("doc.open") => check_open(object.get("params").unwrap_or(&Value::Null))?,
-                Some("file.save" | "file.save_as") => check_save(object.get("params").unwrap_or(&Value::Null))?,
+                Some("file.save" | "file.save_as" | "file.package") => check_save(object.get("params").unwrap_or(&Value::Null))?,
                 _ => {}
             }
             // Reload resolves a persisted locator from the design, not an explicit

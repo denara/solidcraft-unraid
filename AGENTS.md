@@ -6,29 +6,29 @@ Clean-room Rust CAD.
 [Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `c8cf30aafdb524964e11f46a48bc2ccd4009da0f`. Fork rules override upstream.
 
 ## Start here
-See ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask for user-visible decisions.
+Read ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask about UX decisions.
 
 ## Hard rules
 - Platform integrations need maintainer approval: `.agents/skills/solidcraft-packaging/SKILL.md`.
 - Never copy other products' code, icons, text or templates; never drive or take data from commercial CAD. `.agents/skills/solidcraft-ground-rules/SKILL.md`.
-- No GPL/LGPL/AGPL code, not even reading it (OpenCASCADE, FreeCAD, SolveSpace, CadQuery, LibreCAD, QCAD): `cargo xtask licences --check`.
+- Never read or use GPL/LGPL/AGPL code (OpenCASCADE, FreeCAD, SolveSpace, CadQuery, LibreCAD, QCAD): `cargo xtask licences --check`.
 - Original/openly licensed assets only, with ATTRIBUTION.md rows; read `assets/AGENTS.md` before icon work: `cargo xtask assets`, `cargo xtask icons`.
 - Never crash: no unwrap/expect/panic/unsafe outside tests; errors use `Result`; input is hostile: clippy `-D warnings`, `hostile_params_never_panic`.
 - Model decisions (operations, bodies, face/edge picks and names, depths, nearness) use exact geometry; meshes only for display, export, previews, mesh bodies (`xtask/mesh-decisions/` only shrinks): `cargo xtask mesh-decisions`.
-- Everything is a command; programmatic calls never open dialogs: `.agents/skills/solidcraft-commands/SKILL.md`.
-- Kernel operations (any CAD app needs them) go in `solidcore/`; one feature's math goes in a SolidCraft feature crate that calls the kernel through `kernel-api`: `.agents/skills/solidcraft-layers/SKILL.md`.
+- Commands never open dialogs in programmatic calls: `.agents/skills/solidcraft-commands/SKILL.md`.
+- Kernel operations go in `solidcore/`; feature math goes in `crates/feature-*` crate that uses `crates/math` and calls the kernel via `kernel-api` (no `solidcore*` dependency): `.agents/skills/solidcraft-layers/SKILL.md`.
 - Only `crates/kernel` uses truck; solidcore only via `solidcore-ops`/`-tess`/`-record` (`xtask/solidcore-seam.txt`): `cargo xtask layers`/`app-geometry`, `docs/layers.md`.
 - One outer UI container, one camera path (`navigation::handle`), colours from theme tokens: `cargo xtask ui-containers`.
 - Rust-only app code; builds for wasm: `cargo xtask wasm`, `cargo xtask web-offline-test`.
 - Name: SolidCraft; old name: `docs/compatibility.md`.
 - Sort message catalogs, `mod` lines and languages: `cargo xtask lists`. No generated-file edits (`docs/features.md`, `THIRD-PARTY-LICENSES.txt`).
 - One new file per design-format change in `crates/doc/src/format/pending/`: `scripts/test-format-pending.sh`.
-- Commands need I/O schemas (soon required; `crates/engine/src/schema/unconverted.txt` only shrinks): `.agents/skills/solidcraft-commands/SKILL.md`.
+- Commands need I/O schemas ( `crates/engine/src/schema/unconverted.txt` only shrinks): `.agents/skills/solidcraft-commands/SKILL.md`.
 - New UI strings go in `assets/locales/pending/<slug>.json`, ATTRIBUTION rows in `attribution/pending/<slug>.md`: `cargo xtask lists`.
-- Changed UX defaults (not kernel results): preserve old designs via a format legacy value; runtime choices in tool options; fill `Changes a default:`.
+- UX defaults change only after a maintainer talk (legacy value, tool options, `Changes a default:`); "fixes" check settings: `.agents/skills/solidcraft-repro-first/SKILL.md`.
 - Regression tests in existing area files, never per-bug files (#3226).
-- Check PRs, claim by draft (lowest number wins), one topic, English, clear newcomer title, own UI/model screenshots: `.agents/skills/solidcraft-contributing/SKILL.md`.
-- Before pushing: `cargo xtask ci`, which runs what your change needs. `cargo xtask skills` checks router and both skill folders.
+- Check PRs, claim by draft (lowest number wins), one topic, English, clear title, own UI/model screenshots: `.agents/skills/solidcraft-contributing/SKILL.md`.
+- Before pushing: `cargo xtask ci`, for affected paths. `cargo xtask skills` checks router and both skill folders.
 
 ## Skills
 Dev: `.agents/skills/` (`.claude/skills` symlink). In-app MCP: `skills/`.
@@ -48,7 +48,7 @@ Dev: `.agents/skills/` (`.claude/skills` symlink). In-app MCP: `skills/`.
 | `.agents/skills/solidcraft-kernel-rules/SKILL.md` | geometry, test expectations |
 | `.agents/skills/solidcraft-ui/SKILL.md` | a dialog, panel, camera, icon, colour |
 | `.agents/skills/solidcraft-shared-controls/SKILL.md` | selection, keys, tool options |
-| `.agents/skills/solidcraft-repro-first/SKILL.md` | OS, graphics, updater fixes |
+| `.agents/skills/solidcraft-repro-first/SKILL.md` | behaviour, OS, graphics, updater |
 | `skills/solidcraft-sheetmetal/SKILL.md` | sheet metal |
 | `.agents/skills/solidcraft-ui-text/SKILL.md` | labels, messages, translations |
 | `.agents/skills/solidcraft-file-formats/SKILL.md` | design saving, import, export |

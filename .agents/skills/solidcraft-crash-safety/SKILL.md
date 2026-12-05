@@ -12,7 +12,7 @@ People trust SolidCraft with their designs. This outranks feature work.
 - No `unsafe` (`unsafe_code = "forbid"`). This container fork omits the upstream native driver, macOS file-open and Windows/macOS crash/window/HID bridges. There is no platform exception here; preserve the compatibility stubs. See `docs/unraid-agent-rules.md`.
 - Errors are `Result<T, E>` through the crate's error type and `?`. An unfinished feature returns an error ("not supported yet: ..."); it never panics.
 - Input-derived numbers are hostile (command parameters, design files, control-channel input): `get()` not `[i]`, finite checks, caps on sizes and loop counts.
-- Calls through the safe kernel seam return errors. Follow `.agents/skills/solidcraft-layers/SKILL.md` and use the existing kernel guards.
+- Calls through the safe kernel seam use the existing panic-to-error guards. Follow the crate boundaries in .agents/skills/solidcraft-layers/SKILL.md.
 - Last resort: `Session::execute` runs every command under `catch_unwind`; an escaped panic restores the design and reports `EngineError::Internal`. Do not rely on it.
 - Files are written with `crates/io/src/safe_write.rs` (temporary file, flush, one rename), so a crash leaves the old file or the new one.
 

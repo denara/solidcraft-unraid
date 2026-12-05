@@ -372,6 +372,9 @@ impl SolveApp {
         self.deferred = None;
         self.deferred_queue.clear();
         self.delete_check = None;
+        if let Some(d) = self.params.as_mut() {
+            d.close_after_apply = false;
+        }
     }
 
     /// Run a delete's check `commands` and carry on with `then` once their replies are in: off
@@ -454,8 +457,12 @@ impl SolveApp {
                 } else if !superseded {
                     // This is playback's own completed step, not a manual history edit.
                     let playback = self.timeline_playback.take();
+                    let param_changes = (id == "parameters.change").then(|| params.clone());
                     let r = self.run_evaluated(&id, params, job.evaluated.take().flatten().as_ref(), job.kept.take());
                     self.timeline_playback = playback;
+                    if let Some(params) = param_changes {
+                        crate::params_dialog::deferred_change_finished(self, &params, r.as_ref().err().map(String::as_str));
+                    }
                     if let Ok(out) = &r
                         && id == "body.remove_history"
                     {
@@ -474,7 +481,13 @@ impl SolveApp {
         }
         if self.deferred.is_none() && !self.deferred_queue.is_empty() {
             let (id, params, serial) = self.deferred_queue.remove(0);
-            let _ = self.run_heavy_as(&id, params, serial);
+            let param_changes = (id == "parameters.change").then(|| params.clone());
+            let r = self.run_heavy_as(&id, params, serial);
+            if let Some(params) = param_changes
+                && self.deferred.is_none()
+            {
+                crate::params_dialog::deferred_change_finished(self, &params, r.as_ref().err().map(String::as_str));
+            }
         }
         if self.deferred.is_none()
             && !self.session.needs_sketch_finish_evaluation()

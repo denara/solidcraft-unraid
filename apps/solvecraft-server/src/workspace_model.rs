@@ -151,6 +151,12 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     out.push(FileOperation::Save(path));
                 }
             }
+            "file.package" => {
+                out.push(FileOperation::ReadSources);
+                if let Some(path) = name(root, args)? {
+                    out.push(FileOperation::Write(path));
+                }
+            }
             "file.export"
             | "file.export_step"
             | "file.export_stl"
@@ -339,6 +345,21 @@ pub fn check_revisions(root: &Path, status: &ModelStatus, ops: &[FileOperation],
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn package_preflights_output_and_keeps_the_open_design() {
+        let root = std::env::temp_dir();
+        let package_then_save = batch(json!([
+            {"command":"file.package","params":{"path":"pack.sc"}},
+            {"command":"file.save"}
+        ]));
+        assert_eq!(
+            operations(&root, &package_then_save, Some("source.sc")).unwrap(),
+            vec![FileOperation::ReadSources, FileOperation::Write("pack.sc".into()), FileOperation::Save("source.sc".into())]
+        );
+        let invalid = batch(json!([{"command":"file.package","params":{"path":"../pack.sc"}}]));
+        assert!(operations(&root, &invalid, Some("source.sc")).is_err());
+    }
 
     #[test]
     fn replacing_a_sketch_from_file_uses_the_read_gate_without_opening_the_source() {
