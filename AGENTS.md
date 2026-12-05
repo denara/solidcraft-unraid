@@ -3,7 +3,7 @@
 Clean-room Rust CAD.
 
 ## This Unraid fork
-[Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `c8cf30aafdb524964e11f46a48bc2ccd4009da0f`. Fork rules override upstream.
+[Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `021f71592a29056834e713a49926b41980b15825`. Fork rules override upstream.
 
 ## Start here
 Read ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask about UX decisions.
