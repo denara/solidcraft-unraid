@@ -1,5 +1,38 @@
 # Validated container updates
 
+## 2026-12-06 fixed SolidCraft v0.56.0 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.56.0)
+was fixed at 9082bdfef0073346e35d19725976fed1b00f9495. The previous published snapshot was
+021f71592a29056834e713a49926b41980b15825. Fork main was already an ancestor of
+codex/unraid-mcp-web.
+
+The fork retains linked-design confinement and the observer's separate session
+caches while incorporating the upstream linked-body grouping and session changes.
+Gateway reads for Verify Export are confined to the active project, and the
+stamped STEP is a single revision-checked output.
+
+The [exact upstream Docker workflow](https://github.com/tangency-labs/solidcraft/actions/runs/47538593937) passed. The release
+workflow also passed Linux x86_64 and Web (wasm). Local validation covered 35
+focused gateway tests, Clippy, licenses, and native and drawing format folding.
+The isolated candidate passed authenticated MCP, independent sessions, Workspace
+file revisions, uploads, delete/ZIP, observer, login and restart checks. The MCP
+SDK reopened a public format-64 design and preserved a format-78 drawing's PNG
+bytes in format 79. Chromium verified all six Workspace languages before and after
+sign-in, fallback, remembered selection, keyboard controls, offline CAD and the
+separate CAD window.
+
+
+Source a1943639485a206367c71f2f5075bef813ebb8e0 passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/47647669084).
+Anonymous pulls of the source tag and latest matched at sha256:bbb6af6179737a2334cb8e04e6daa89065e3735411f1f787445366f987d276bc.
+Transfer archive solidcraft-unraid-upstream-9082bdfe-a1943639.tar has 537889280 bytes and SHA256 4d2047d663e705db603cb52df17e1f55ac4263f1941ebd2a60c434f9a5779256.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. Two validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-12-05 fixed SolidCraft v0.55.0 release
 
 The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.55.0)
