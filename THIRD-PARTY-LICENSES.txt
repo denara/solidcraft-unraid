@@ -136,15 +136,15 @@ coset 0.4.2  (Apache-2.0)
 cpp_demangle 0.5.1  (MIT OR Apache-2.0)
 cpufeatures 0.2.17  (MIT OR Apache-2.0)
 cpufeatures 0.3.1  (MIT OR Apache-2.0)
-cranelift-assembler-x64 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-bforest 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-bitset 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-codegen 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-codegen-shared 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-control 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-entity 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-frontend 0.135.9  (Apache-2.0 WITH LLVM-exception)
-cranelift-native 0.135.9  (Apache-2.0 WITH LLVM-exception)
+cranelift-assembler-x64 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-bforest 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-bitset 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-codegen 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-codegen-shared 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-control 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-entity 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-frontend 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-native 0.135.11  (Apache-2.0 WITH LLVM-exception)
 crc24 0.1.6  (MIT/Apache-2.0)
 crc32fast 1.5.2  (MIT OR Apache-2.0)
 crossbeam-channel 0.5.17  (MIT OR Apache-2.0)
@@ -287,7 +287,7 @@ http-range-header 0.4.2  (MIT)
 httparse 1.10.1  (MIT OR Apache-2.0)
 httpdate 1.0.3  (MIT OR Apache-2.0)
 hybrid-array 0.4.15  (MIT OR Apache-2.0)
-hyper 1.12.0  (MIT)
+hyper 1.13.0  (MIT)
 hyper-util 0.1.21  (MIT)
 iana-time-zone 0.1.65  (MIT OR Apache-2.0)
 iana-time-zone-haiku 0.1.2  (MIT OR Apache-2.0)
@@ -353,12 +353,12 @@ memchr 2.8.3  (Unlicense OR MIT)
 memfd 0.6.6  (MIT OR Apache-2.0)
 memmap2 0.9.11  (MIT OR Apache-2.0)
 memoffset 0.9.1  (MIT)
-mime 0.3.17  (MIT OR Apache-2.0)
+mime 0.3.18  (MIT OR Apache-2.0)
 mime_guess 2.0.5  (MIT)
 minisign-verify 0.3.0  (MIT)
 miniz_oxide 0.8.9  (MIT OR Zlib OR Apache-2.0)
 miniz_oxide 0.9.1  (MIT OR Zlib OR Apache-2.0)
-mio 1.2.4  (MIT)
+mio 1.2.5  (MIT)
 moxcms 0.8.1  (BSD-3-Clause OR Apache-2.0)
 muda 0.21.2  (Apache-2.0 OR MIT)
 multiversion_no_op 1.0.0  (Apache-2.0 OR MIT)
@@ -462,8 +462,8 @@ primeorder 0.13.6  (Apache-2.0 OR MIT)
 proc-macro-crate 3.5.0  (MIT OR Apache-2.0)
 proc-macro2 1.0.107  (MIT OR Apache-2.0)
 profiling 1.0.18  (MIT OR Apache-2.0)
-pulley-interpreter 48.0.9  (Apache-2.0 WITH LLVM-exception)
-pulley-macros 48.0.9  (Apache-2.0 WITH LLVM-exception)
+pulley-interpreter 48.0.11  (Apache-2.0 WITH LLVM-exception)
+pulley-macros 48.0.11  (Apache-2.0 WITH LLVM-exception)
 pxfm 0.1.30  (BSD-3-Clause OR Apache-2.0)
 quick-error 2.0.1  (MIT/Apache-2.0)
 quick-xml 0.41.0  (MIT)
@@ -601,7 +601,7 @@ subtle 2.6.1  (BSD-3-Clause)
 svgtypes 0.16.2  (Apache-2.0 OR MIT)
 syn 2.0.119  (MIT OR Apache-2.0)
 syn 3.0.6  (MIT OR Apache-2.0)
-sync_wrapper 1.0.2  (Apache-2.0)
+sync_wrapper 1.0.3  (Apache-2.0)
 synstructure 0.13.2  (MIT)
 sys-locale 0.3.2  (MIT OR Apache-2.0)
 sysinfo 0.40.1  (MIT)
@@ -679,20 +679,20 @@ wasm-encoder 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasm-metadata 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasmparser 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasmprinter 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
-wasmtime 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-environ 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-cache 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-component-macro 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-component-util 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-core 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-cranelift 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-fiber 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-jit-debug 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-jit-icache-coherence 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-unwinder 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-versioned-export-macros 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-winch 48.0.9  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-wit-bindgen 48.0.9  (Apache-2.0 WITH LLVM-exception)
+wasmtime 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-environ 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-cache 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-component-macro 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-component-util 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-core 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-cranelift 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-fiber 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-jit-debug 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-jit-icache-coherence 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-unwinder 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-versioned-export-macros 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-winch 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-wit-bindgen 48.0.11  (Apache-2.0 WITH LLVM-exception)
 wayland-backend 0.3.17  (MIT)
 wayland-client 0.31.15  (MIT)
 wayland-csd-frame 0.3.0  (MIT)
@@ -723,7 +723,7 @@ winapi 0.3.9  (MIT/Apache-2.0)
 winapi-i686-pc-windows-gnu 0.4.0  (MIT/Apache-2.0)
 winapi-util 0.1.11  (Unlicense OR MIT)
 winapi-x86_64-pc-windows-gnu 0.4.0  (MIT/Apache-2.0)
-winch-codegen 48.0.9  (Apache-2.0 WITH LLVM-exception)
+winch-codegen 48.0.11  (Apache-2.0 WITH LLVM-exception)
 windows 0.62.2  (MIT OR Apache-2.0)
 windows-collections 0.3.2  (MIT OR Apache-2.0)
 windows-core 0.62.2  (MIT OR Apache-2.0)
@@ -862,7 +862,7 @@ hashbrown 0.16.1, hashbrown 0.17.1, heck 0.5.0, hermit-abi 0.5.3, httparse 1.10.
 idna 1.1.0, idna_adapter 1.2.2, indexmap 2.14.2, io-extras 0.19.0, io-lifetimes 2.0.4, io-lifetimes
 3.0.1, itertools 0.14.0, itertools 0.15.0, js-sys 0.3.106, keyboard-types 0.8.3, khronos-egl 6.0.0,
 lazy_static 1.5.1, leb128fmt 0.1.0, linux-raw-sys 0.12.1, linux-raw-sys 0.4.15, lock_api 0.4.14, log
-0.4.34, mime 0.3.17, muda 0.21.2, num 0.4.3, num-bigint 0.4.8, num-bigint-dig 0.8.6, num-complex
+0.4.34, mime 0.3.18, muda 0.21.2, num 0.4.3, num-bigint 0.4.8, num-bigint-dig 0.8.6, num-complex
 0.4.6, num-integer 0.1.47, num-iter 0.1.46, num-rational 0.4.2, num-traits 0.2.19, object 0.39.1,
 object 0.40.0, once_cell 1.21.4, openssl-probe 0.2.1, ordered-stream 0.2.0, parking 2.2.1,
 parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, petgraph 0.8.3, pgp 0.21.1,
@@ -2013,16 +2013,17 @@ is licensed under:
 at your option.
 
 ================================================================================
-ambient-authority 0.0.2, cap-primitives 4.0.3, cap-std 4.0.3, cranelift-bforest 0.135.9,
-cranelift-codegen 0.135.9, cranelift-codegen-shared 0.135.9, cranelift-control 0.135.9,
-cranelift-entity 0.135.9, cranelift-frontend 0.135.9, cranelift-native 0.135.9, fs-set-times 0.20.3,
-io-extras 0.19.0, io-lifetimes 2.0.4, io-lifetimes 3.0.1, linux-raw-sys 0.12.1, linux-raw-sys
-0.4.15, regalloc2 0.15.2, rustix 0.38.44, rustix 1.1.6, rustix-linux-procfs 0.1.1, target-lexicon
-0.13.5, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-encoder 0.254.2,
-wasm-metadata 0.254.2, wasmparser 0.254.2, wasmprinter 0.254.2, wasmtime 48.0.9, wasmtime-environ
-48.0.9, wasmtime-internal-cache 48.0.9, wasmtime-internal-cranelift 48.0.9, wasmtime-internal-fiber
-48.0.9, wasmtime-internal-unwinder 48.0.9, wasmtime-internal-winch 48.0.9, winch-codegen 48.0.9,
-winx 0.36.4, wit-bindgen 0.57.1, wit-component 0.254.2, wit-parser 0.254.2
+ambient-authority 0.0.2, cap-primitives 4.0.3, cap-std 4.0.3, cranelift-bforest 0.135.11,
+cranelift-codegen 0.135.11, cranelift-codegen-shared 0.135.11, cranelift-control 0.135.11,
+cranelift-entity 0.135.11, cranelift-frontend 0.135.11, cranelift-native 0.135.11, fs-set-times
+0.20.3, io-extras 0.19.0, io-lifetimes 2.0.4, io-lifetimes 3.0.1, linux-raw-sys 0.12.1,
+linux-raw-sys 0.4.15, regalloc2 0.15.2, rustix 0.38.44, rustix 1.1.6, rustix-linux-procfs 0.1.1,
+target-lexicon 0.13.5, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-encoder
+0.254.2, wasm-metadata 0.254.2, wasmparser 0.254.2, wasmprinter 0.254.2, wasmtime 48.0.11,
+wasmtime-environ 48.0.11, wasmtime-internal-cache 48.0.11, wasmtime-internal-cranelift 48.0.11,
+wasmtime-internal-fiber 48.0.11, wasmtime-internal-unwinder 48.0.11, wasmtime-internal-winch
+48.0.11, winch-codegen 48.0.11, winx 0.36.4, wit-bindgen 0.57.1, wit-component 0.254.2, wit-parser
+0.254.2
 ================================================================================
 
 Apache License
@@ -2279,7 +2280,7 @@ gerber-types 0.7.0, gerber_parser 0.5.0, half 2.7.1, image 0.25.10, image-webp 0
 linebender_resource_handle 0.1.1, miniz_oxide 0.8.9, miniz_oxide 0.9.1, naga 30.0.2, naga-types
 30.0.2, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.17, portable-atomic
 1.15.0, portable-atomic-util 0.2.8, range-alloc 0.1.5, raw-window-handle 0.6.2, resvg 0.50.0, rhai
-1.27.0, simdutf8 0.1.5, sync_wrapper 1.0.2, usvg 0.50.0, vello_common 0.2.0, vello_cpu 0.2.0, wgpu
+1.27.0, simdutf8 0.1.5, sync_wrapper 1.0.3, usvg 0.50.0, vello_common 0.2.0, vello_cpu 0.2.0, wgpu
 30.0.2, wgpu-core 30.0.2, wgpu-core-deps-apple 30.0.2, wgpu-core-deps-emscripten 30.0.2,
 wgpu-core-deps-wasm 30.0.2, wgpu-core-deps-windows-linux-android 30.0.2, wgpu-hal 30.0.2,
 wgpu-naga-bridge 30.0.2, wgpu-types 30.0.2, widestring 1.2.1
@@ -11034,7 +11035,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-hyper 1.12.0, unicase 2.10.0
+hyper 1.13.0, unicase 2.10.0
 ================================================================================
 
 Copyright (c) 2014-2026 Sean McArthur
@@ -13468,7 +13469,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-mime 0.3.17
+mime 0.3.18
 ================================================================================
 
 Copyright (c) 2014 Sean McArthur
@@ -13660,7 +13661,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-mio 1.2.4
+mio 1.2.5
 ================================================================================
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
@@ -22527,8 +22528,8 @@ cadmpeg-registry 0.6.12: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
 cadmpeg-tessellate 0.6.12: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
 cavalier_contours 0.9.0: MIT OR Apache-2.0 (https://github.com/jbuckmccready/cavalier_contours)
 clipboard-win 5.4.1: BSL-1.0 (https://github.com/DoumanAsh/clipboard-win)
-cranelift-assembler-x64 0.135.9: Apache-2.0 WITH LLVM-exception
-cranelift-bitset 0.135.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+cranelift-assembler-x64 0.135.11: Apache-2.0 WITH LLVM-exception
+cranelift-bitset 0.135.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
 crc24 0.1.6: MIT/Apache-2.0 (https://github.com/sellibitze/crc24-rs.git)
 cx448 0.1.1: BSD-3-Clause (https://github.com/dignifiedquire/cx448)
 dispatch 0.2.0: MIT (http://github.com/SSheldon/rust-dispatch)
@@ -22577,8 +22578,8 @@ objc2-ui-kit 0.3.2: Zlib OR Apache-2.0 OR MIT (https://github.com/madsmtm/objc2)
 objc2-uniform-type-identifiers 0.2.2: MIT (https://github.com/madsmtm/objc2)
 objc2-user-notifications 0.2.2: MIT (https://github.com/madsmtm/objc2)
 profiling 1.0.18: MIT OR Apache-2.0 (https://github.com/aclysma/profiling)
-pulley-interpreter 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
-pulley-macros 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
+pulley-interpreter 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
+pulley-macros 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
 r-efi 5.3.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later (https://github.com/r-efi/r-efi)
 r-efi 6.0.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later (https://github.com/r-efi/r-efi)
 rhai_codegen 3.3.0: MIT OR Apache-2.0 (https://github.com/rhaiscript/rhai)
@@ -22594,13 +22595,13 @@ solidcore-step 0.1.0: Apache-2.0
 solidcore-sweep 1.0.1: Apache-2.0
 solidcore-tess 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 spirv 0.4.0+sdk-1.4.341.0: Apache-2.0 (https://github.com/gfx-rs/rspirv)
-wasmtime-internal-component-macro 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-component-util 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-core 48.0.9: Apache-2.0 WITH LLVM-exception
-wasmtime-internal-jit-debug 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-jit-icache-coherence 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-versioned-export-macros 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-wit-bindgen 48.0.9: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-component-macro 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-component-util 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-core 48.0.11: Apache-2.0 WITH LLVM-exception
+wasmtime-internal-jit-debug 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-jit-icache-coherence 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-versioned-export-macros 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-wit-bindgen 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
 winapi-i686-pc-windows-gnu 0.4.0: MIT/Apache-2.0 (https://github.com/retep998/winapi-rs)
 winapi-x86_64-pc-windows-gnu 0.4.0: MIT/Apache-2.0 (https://github.com/retep998/winapi-rs)
 

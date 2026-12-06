@@ -106,6 +106,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                 out.push(FileOperation::ReadSources)
             }
             "file.verify"
+            | "file.verify_export"
             | "file.insert_step"
             | "file.insert_mesh"
             | "pointcloud.insert"

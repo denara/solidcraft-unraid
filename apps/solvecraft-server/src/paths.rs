@@ -305,6 +305,7 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
             });
             let file_key = match object.get("command").and_then(Value::as_str) {
                 Some("inspect.compare_picture") => Some("reference"),
+                Some("file.verify_export") => Some("design"),
                 Some("sketch.replace" | "drawing.image.add" | "drawing.title_block.logo") => Some("file"),
                 Some("drawing.create") => Some("source"),
                 Some("sheet.export_dxf") => Some("profile"),
@@ -514,6 +515,19 @@ mod tests {
         let mut link = json!({"command":"component.insert_design","params":{"path":"part.solidcraft"}});
         prepare_tool(&root, "execute", &mut link).unwrap();
         assert_eq!(link["params"]["path"], root.join("part.solidcraft").to_string_lossy().as_ref());
+    }
+
+    #[test]
+    fn confines_both_export_provenance_inputs_in_direct_and_batched_calls() {
+        let root = std::env::temp_dir();
+        let mut direct = json!({"command":"file.verify_export","params":{"path":"Public/part.step","design":"Public/part.sc"}});
+        prepare_tool(&root, "execute", &mut direct).unwrap();
+        assert_eq!(direct["params"]["path"], json!(root.join("Public/part.step")));
+        assert_eq!(direct["params"]["design"], json!(root.join("Public/part.sc")));
+
+        let mut batch = json!({"commands":[{"id":"file.verify_export","params":{"path":"Public/part.step","design":"Public/part.sc"}}]});
+        prepare_tool(&root, "batch", &mut batch).unwrap();
+        assert_eq!(batch["commands"][0]["params"]["design"], json!(root.join("Public/part.sc")));
     }
 
     #[test]
