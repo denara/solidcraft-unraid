@@ -194,6 +194,9 @@ async fn mcp(State(state): State<Arc<AppState>>, headers: HeaderMap, bytes: Byte
                     tool.get("plugin").is_none() && !desktop_only
                 });
                 for definition in tools.iter_mut() {
+                    if let Some(properties) = definition.pointer_mut("/inputSchema/properties").and_then(Value::as_object_mut) {
+                        properties.remove("document");
+                    }
                     if definition.get("name").and_then(Value::as_str) == Some("batch") {
                         if let Some(properties) = definition.pointer_mut("/inputSchema/properties").and_then(Value::as_object_mut) {
                             properties.remove("path");

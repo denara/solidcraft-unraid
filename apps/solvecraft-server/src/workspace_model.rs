@@ -219,12 +219,16 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             "drawing.template.save" => {
                 out.push(FileOperation::ReadSources);
                 if let Some(path) = name(root, args)? {
-                    // The worker converts legacy .json destinations to a sibling .scdwg.
+                    // The worker keeps explicit .scdwgt destinations and converts
+                    // legacy .json or .scdwg names to a sibling .scdwgt.
                     let path = Path::new(&path);
-                    let output = if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("json")) {
-                        path.with_extension("scdwg")
-                    } else {
+                    let ext = path.extension().and_then(|ext| ext.to_str()).ok_or("drawing template extension is required")?;
+                    let output = if ext.eq_ignore_ascii_case(crate::paths::DRAWING_TEMPLATE_EXT) {
                         path.to_path_buf()
+                    } else if ["json", "scdwg"].iter().any(|kind| ext.eq_ignore_ascii_case(kind)) {
+                        path.with_extension(crate::paths::DRAWING_TEMPLATE_EXT)
+                    } else {
+                        return Err("unsupported drawing template output extension".into());
                     };
                     let output = output.to_str().ok_or("drawing template output is not valid UTF-8")?;
                     let target = relative(root, output).ok_or("drawing template output is not permitted")?;
@@ -551,8 +555,9 @@ mod tests {
             ("drawing.export", "sheet.pdf", "sheet.pdf"),
             ("drawing.export", "sheet.dxf", "sheet.dxf"),
             ("drawing.print", "print.pdf", "print.pdf"),
-            ("drawing.template.save", "template.JSON", "template.scdwg"),
-            ("drawing.template.save", "logo.scdwg", "logo.scdwg"),
+            ("drawing.template.save", "template.JSON", "template.scdwgt"),
+            ("drawing.template.save", "logo.scdwg", "logo.scdwgt"),
+            ("drawing.template.save", "layout.SCDWGT", "layout.SCDWGT"),
         ] {
             let args = json!({"command":command,"params":{"path":path}});
             let direct = json!({"params":{"name":"execute","arguments":args}});

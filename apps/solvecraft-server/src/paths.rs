@@ -4,6 +4,8 @@ use std::path::{Component, Path, PathBuf};
 
 use serde_json::Value;
 
+pub(crate) const DRAWING_TEMPLATE_EXT: &str = "scdwgt";
+
 pub fn resolve(root: &Path, name: &str) -> Result<PathBuf, String> {
     if name.is_empty() || name.len() > 1024 || name.contains(['\\', ':', '\0']) {
         return Err("file path must be a relative path inside the files directory".into());
@@ -94,10 +96,16 @@ fn render_file_fields(root: &Path, value: &mut Value, depth: usize) -> Result<()
 }
 
 fn check_open(args: &Value) -> Result<(), String> {
-    if let Some(ext) = args.get("path").and_then(Value::as_str).and_then(|name| Path::new(name).extension()).and_then(|ext| ext.to_str())
-        && ["kicad_pcb", "kicad_pro"].iter().any(|kind| ext.eq_ignore_ascii_case(kind))
-    {
-        return Err("KiCad opens can load external component files; import a STEP export through the network gateway".into());
+    if let Some(ext) = args.get("path").and_then(Value::as_str).and_then(|name| Path::new(name).extension()).and_then(|ext| ext.to_str()) {
+        if ["kicad_pcb", "kicad_pro"].iter().any(|kind| ext.eq_ignore_ascii_case(kind)) {
+            return Err("KiCad opens can load external component files; import a STEP export through the network gateway".into());
+        }
+        if ext.eq_ignore_ascii_case("scdwg") {
+            return Err(
+                "standalone drawing opens can load a linked design and write a secondary file; use an embedded drawing through the network gateway"
+                    .into(),
+            );
+        }
     }
     Ok(())
 }
@@ -114,6 +122,9 @@ pub(crate) fn is_desktop_assistant_tool(name: &str) -> bool {
 }
 
 pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), String> {
+    if value.get("document").is_some_and(|id| !id.is_null()) {
+        return Err("desktop document targeting is unavailable through the network gateway".into());
+    }
     match tool {
         "crash_reports" => Err("shared desktop crash reports are unavailable through the network gateway".into()),
         name if is_desktop_assistant_tool(name) => Err("desktop assistant tools are unavailable through the network gateway".into()),
@@ -130,7 +141,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
         "compare_picture" => file_operand(root, value, "reference"),
         "call_command" => {
             let id = value.get("id").and_then(Value::as_str).filter(|id| id.contains('.')).ok_or("call_command needs an engine command id")?;
-            let mut command = serde_json::json!({"command": id.to_ascii_lowercase()});
+            let mut command = serde_json::json!({"command": id.trim().to_ascii_lowercase()});
             if let Some(params) = value.get_mut("params") {
                 command["params"] = params.take();
             }
@@ -145,7 +156,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
             if let Some(command) = value.get_mut("command")
                 && let Some(id) = command.as_str().filter(|id| id.contains('.'))
             {
-                *command = Value::String(id.to_ascii_lowercase());
+                *command = Value::String(id.trim().to_ascii_lowercase());
             }
             commands(root, value, 0)
         }
@@ -177,7 +188,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
     let Some(object) = step.as_object_mut() else { return Ok(()) };
     let Some(command) = object.get("command").or_else(|| object.get("id")).and_then(Value::as_str).map(str::to_owned) else { return Ok(()) };
     let args = object.get("params").cloned().unwrap_or(Value::Null);
-    let (mapped, params) = match command.as_str() {
+    let (mapped, params) = match command.trim() {
         "crash_reports" => return Err("shared desktop crash reports are unavailable through the network gateway".into()),
         "execute" | "call_command" => {
             let field = if command == "execute" { "command" } else { "id" };
@@ -224,7 +235,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
         }
         _ => (command.as_str(), args),
     };
-    object.insert("command".into(), Value::String(if mapped.contains('.') { mapped.to_ascii_lowercase() } else { mapped.to_owned() }));
+    object.insert("command".into(), Value::String(if mapped.contains('.') { mapped.trim().to_ascii_lowercase() } else { mapped.to_owned() }));
     object.insert("params".into(), params);
     Ok(())
 }
@@ -263,6 +274,17 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some(id) if id.starts_with("generator.") || id == "file.save_all" => {
                     return Err(
                         "desktop generators and automatic saves are unavailable through the network gateway; use an explicit project file".into()
+                    );
+                }
+                Some("drawing.open_file" | "drawing.save_file") => {
+                    // Standalone drawings attach a second file to ordinary later design saves.
+                    return Err("standalone drawing commands are unavailable through the network gateway; use an embedded drawing".into());
+                }
+                Some("component.save_part" | "component.split_all") => {
+                    // These commands can derive file names from the open design/components.
+                    return Err(
+                        "implicit part-file output is unavailable through the network gateway; use component.extract with an explicit project path"
+                            .into(),
                     );
                 }
                 Some("file.split_step") => {
@@ -338,7 +360,9 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     }
                     if template
                         && params.get("template").and_then(Value::as_str).is_some_and(|value| {
-                            Path::new(value).extension().is_some_and(|ext| ext.eq_ignore_ascii_case("json") || ext.eq_ignore_ascii_case("scdwg"))
+                            Path::new(value)
+                                .extension()
+                                .is_some_and(|ext| ["json", "scdwg", DRAWING_TEMPLATE_EXT].iter().any(|kind| ext.eq_ignore_ascii_case(kind)))
                         })
                     {
                         file_operand(root, params, "template")?;
@@ -498,6 +522,19 @@ mod tests {
     }
 
     #[test]
+    fn native_template_files_stay_inside_the_project() {
+        let root = std::env::temp_dir();
+        for command in ["drawing.create", "drawing.template.apply"] {
+            let mut direct = json!({"command":command,"params":{"template":"Public/template.SCDWGT"}});
+            prepare_tool(&root, "execute", &mut direct).unwrap();
+            assert_eq!(direct["params"]["template"], json!(root.join("Public/template.SCDWGT")));
+            let mut batch = json!({"commands":[{"id":command,"params":{"template":"Public/template.scdwgt"}}]});
+            prepare_tool(&root, "batch", &mut batch).unwrap();
+            assert_eq!(batch["commands"][0]["params"]["template"], json!(root.join("Public/template.scdwgt")));
+        }
+    }
+
+    #[test]
     fn confines_new_font_paths_and_disallows_shared_crash_reports() {
         let root = std::env::temp_dir();
         for name in ["../secret.ttf", "/etc/passwd", "%HOME%/font.ttf", "~/font.otf", "C:\\font.ttf"] {
@@ -592,6 +629,30 @@ mod tests {
         prepare_tool(&root, "batch", &mut batch).unwrap();
         assert_eq!(batch["commands"][0]["params"]["input"], json!(root.join("part.stl")));
         assert_eq!(batch["commands"][0]["params"]["output"], json!(root.join("converted.step")));
+    }
+
+    #[test]
+    fn standalone_drawing_files_and_derived_outputs_require_a_desktop_host() {
+        let root = std::env::temp_dir();
+        assert!(prepare_tool(&root, "open", &mut json!({"path":"Public/sheet.SCDWG","from_workspace":true})).is_err());
+        assert!(prepare_tool(&root, "batch", &mut json!({"commands":[{"id":"open","params":{"path":"Public/sheet.scdwg"}}]})).is_err());
+        for command in ["drawing.open_file", "drawing.save_file", "component.save_part", "component.split_all"] {
+            let params = json!({"path":"Public/output.scdwg"});
+            assert!(prepare_tool(&root, "execute", &mut json!({"command":format!(" {command} "),"params":params})).is_err());
+            assert!(prepare_tool(&root, "call_command", &mut json!({"id":command,"params":params})).is_err());
+            assert!(prepare_tool(&root, "batch", &mut json!({"commands":[{"id":command,"params":params}]})).is_err());
+        }
+        let mut template = json!({"command":"drawing.template.save","params":{"path":"Public/template.scdwg"}});
+        assert!(prepare_tool(&root, "execute", &mut template).is_ok());
+    }
+
+    #[test]
+    fn only_the_current_headless_document_can_be_targeted() {
+        let root = std::env::temp_dir();
+        assert!(prepare_tool(&root, "save", &mut json!({"path":"part.sc","document":"tab-2"})).is_err());
+        assert!(prepare_tool(&root, "batch", &mut json!({"commands":[],"document":2})).is_err());
+        assert!(prepare_tool(&root, "open", &mut json!({"path":"part.scprt"})).is_ok());
+        assert!(prepare_tool(&root, "save", &mut json!({"path":"assembly.scasm"})).is_ok());
     }
 
     #[test]

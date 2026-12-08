@@ -19,6 +19,7 @@ mod foot_blend;
 mod hatch;
 mod lines;
 mod modelling;
+mod nets;
 mod planar;
 mod points;
 mod probe;
