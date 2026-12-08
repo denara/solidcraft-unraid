@@ -287,6 +287,10 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                             .into(),
                     );
                 }
+                Some(id) if id.starts_with("markup.") => {
+                    // A set can create or change a sidecar, lock and attached pictures beyond its design.
+                    return Err("review markup sidecars are unavailable through the network gateway".into());
+                }
                 Some("file.split_step") => {
                     // The split creates a generated set of output files which cannot be revision-checked in advance.
                     return Err("multi-file STEP splitting is unavailable through the network gateway".into());
@@ -672,6 +676,10 @@ mod tests {
             "file.import",
             "file.insert_gerber",
             "file.gerber_files",
+            "markup.list",
+            "markup.add",
+            "MARKUP.IMAGE",
+            "markup.delete",
         ] {
             let params = json!({"path":"example.zip","title":"Test report","report":"test-report"});
             let mut direct = json!({"command":id,"params":params});
