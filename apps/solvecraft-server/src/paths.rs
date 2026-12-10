@@ -280,6 +280,11 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     // Standalone drawings attach a second file to ordinary later design saves.
                     return Err("standalone drawing commands are unavailable through the network gateway; use an embedded drawing".into());
                 }
+                Some("drawing.template.import") => {
+                    // This command writes a standalone .scdwg, including from a legacy .json path.
+                    // Workspace templates use .scdwgt, never an externally linked standalone drawing.
+                    return Err("standalone drawing-template import is unavailable through the network gateway".into());
+                }
                 Some("component.save_part" | "component.split_all") => {
                     // These commands can derive file names from the open design/components.
                     return Err(
@@ -680,6 +685,7 @@ mod tests {
             "markup.add",
             "MARKUP.IMAGE",
             "markup.delete",
+            "drawing.template.import",
         ] {
             let params = json!({"path":"example.zip","title":"Test report","report":"test-report"});
             let mut direct = json!({"command":id,"params":params});

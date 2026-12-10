@@ -1,7 +1,5 @@
 # SolidCraft: instructions for agents
 
-Clean-room Rust CAD.
-
 ## This Unraid fork
 [Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `dcf6dfae2d2c80fe56782ec9d6144997557ce6ff`. Fork rules override upstream.
 
@@ -9,12 +7,13 @@ Clean-room Rust CAD.
 Read ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask about UX decisions.
 
 ## Hard rules
+- No title-bar items, new modes, non-kit UI or gamed checks. Ask the owner: `.agents/skills/solidcraft-contributing/SKILL.md`.
 - Platform integrations need maintainer approval: `.agents/skills/solidcraft-packaging/SKILL.md`.
 - Never copy other products' code, icons, text or templates; never drive or take data from commercial CAD. `.agents/skills/solidcraft-ground-rules/SKILL.md`.
 - Never read or use GPL/LGPL/AGPL code (OpenCASCADE, FreeCAD, SolveSpace, CadQuery, LibreCAD, QCAD): `cargo xtask licences --check`.
 - Original/openly licensed assets only, with ATTRIBUTION.md rows; read `assets/AGENTS.md` before icon work: `cargo xtask assets`, `cargo xtask icons`.
 - Never crash: no unwrap/expect/panic/unsafe outside tests; errors use `Result`; input is hostile: clippy `-D warnings`, `hostile_params_never_panic`.
-- Model decisions (operations, bodies, face/edge picks and names, depths, nearness) use exact geometry; meshes only for display, export, previews, mesh bodies (`xtask/mesh-decisions/` only shrinks): `cargo xtask mesh-decisions`.
+- Use exact geometry for model decisions. Meshes only for display, export, previews and mesh bodies (`xtask/mesh-decisions/` only shrinks): `cargo xtask mesh-decisions`.
 - Commands never open dialogs in programmatic calls: `.agents/skills/solidcraft-commands/SKILL.md`.
 - Kernel operations go in `solidcore/`; feature math goes in `crates/feature-*` crate that uses `crates/math` and calls the kernel via `kernel-api` (no `solidcore*` dependency): `.agents/skills/solidcraft-layers/SKILL.md`.
 - Only `crates/kernel` uses truck; solidcore only via `solidcore-ops`/`-tess`/`-record` (`xtask/solidcore-seam.txt`): `cargo xtask layers`/`app-geometry`, `docs/layers.md`.
@@ -27,7 +26,7 @@ Read ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask about UX 
 - New UI strings go in `assets/locales/pending/<slug>.json`, ATTRIBUTION rows in `attribution/pending/<slug>.md`: `cargo xtask lists`.
 - UX defaults change only after a maintainer talk (legacy value, tool options, `Changes a default:`); "fixes" check settings: `.agents/skills/solidcraft-repro-first/SKILL.md`.
 - Regression tests in existing area files, never per-bug files (#3226).
-- Check PRs, claim by draft (lowest number wins), one topic, English, clear title, own UI/model screenshots: `.agents/skills/solidcraft-contributing/SKILL.md`.
+- Check PRs. Claim by draft (lowest wins). One topic, English, clear title, own screenshots: `.agents/skills/solidcraft-contributing/SKILL.md`.
 - Before pushing: `cargo xtask ci`, for affected paths. `cargo xtask skills` checks router and both skill folders.
 
 ## Skills

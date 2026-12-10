@@ -127,6 +127,12 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                 }
             }
             "sketch.replace" if args.get("file").and_then(Value::as_str).is_some() => out.push(FileOperation::ReadSources),
+            "weld.import_points" if name(root, args)?.is_some() => out.push(FileOperation::ReadSources),
+            "weld.export" => {
+                if let Some(path) = name(root, args)? {
+                    out.push(FileOperation::Write(path));
+                }
+            }
             "doc.open" => {
                 if let Some(path) = name(root, args)? {
                     *current = (!imports_as_new(&path)).then(|| path.clone());
@@ -467,6 +473,26 @@ mod tests {
         assert!(check_revisions(&root, &status, &[FileOperation::Write("copy.solidcraft".into())], &Value::Null).is_ok());
         let revision = crate::workspace_files::revision(&root, "part.solidcraft").unwrap();
         assert!(check_revisions(&root, &status, &ops, &json!({ "part.solidcraft": revision })).is_ok());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn weld_file_operands_use_the_project_gate_and_inline_forms_do_not() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        std::fs::create_dir_all(root.join("Public")).unwrap();
+        let message = json!({"params":{"name":"batch","arguments":{"commands":[
+            {"command":"weld.import_points","params":{"path":root.join("Public/points.csv")}},
+            {"command":"weld.export","params":{"path":root.join("Public/joints.csv")}},
+            {"command":"weld.import_points","params":{"text":"x,y,z"}},
+            {"command":"weld.export","params":{}}
+        ]}}});
+        let ops = operations(&root, &message, None).unwrap();
+        assert_eq!(ops, vec![FileOperation::ReadSources, FileOperation::Write("Public/joints.csv".into())]);
+        std::fs::write(root.join("Public/joints.csv"), b"existing welds").unwrap();
+        let model = ModelStatus::default();
+        assert!(check_revisions(&root, &model, &ops, &Value::Null).is_err());
+        let revision = crate::workspace_files::revision(&root, "Public/joints.csv").unwrap().unwrap();
+        check_revisions(&root, &model, &ops, &json!({"Public/joints.csv":revision})).unwrap();
         std::fs::remove_dir_all(root).unwrap();
     }
 

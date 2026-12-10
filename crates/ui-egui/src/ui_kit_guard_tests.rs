@@ -1013,9 +1013,7 @@ mod checkbox_in_use {
                 crate::dialogs_motion::window_rows(app, ui, editor);
             }),
             "appearance" => ui_kit::scope(ui, |ui| {
-                crate::dialogs::tool_body::desktop_fields(ui, |host| {
-                    crate::dialogs_appearance::rows(app, host, appearance, inputs, &mut Default::default())
-                });
+                crate::dialogs::tool_body::desktop_fields(ui, |host| crate::dialogs_appearance::rows(app, host, appearance, inputs));
             }),
             "preferences" => crate::prefs::show(app, ui.ctx()),
             "menu" => {
@@ -1409,7 +1407,7 @@ fn host_names_in(source: &str, names: &std::collections::BTreeSet<String>) -> Ve
 /// (the theme) and the kit and its components must take from the host as data.
 fn host_names() -> std::collections::BTreeSet<String> {
     let mut names: std::collections::BTreeSet<String> = crate::workspace::TAB_ACCENTS.names().map(str::to_owned).collect();
-    names.extend(solidcraft_engine::command_specs().into_iter().map(|spec| spec.id.to_owned()));
+    names.extend(solidcraft_engine_app::command_specs().into_iter().map(|spec| spec.id.to_owned()));
     names
 }
 
