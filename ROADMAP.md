@@ -25,7 +25,7 @@ Fork deployment status updated 2026-11-04; upstream CAD milestones remain below.
 Requested upstream updates use the repository's
 [update skill](.agents/skills/update-solvecraft-unraid/SKILL.md), with a fixed target snapshot,
 isolated validation and local-only private deployment settings.
-The container's validated upstream baseline is `dcf6dfae` (SolidCraft 0.59.0, native format 84, previously `4fffc659`);
+The container's validated upstream baseline is `17e13cd3` (SolidCraft 0.60.1, native format 86, previously `dcf6dfae`);
 the Linux image passes the changed CAD/UI tests and real web/MCP, restart and old-design
 compatibility checks. See [update records](docs/unraid-updates.md).
 
