@@ -1,7 +1,7 @@
 # SolidCraft: instructions for agents
 
 ## This Unraid fork
-[Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `17e13cd392b799721afaeaba5286c18bff01d9ea`. Fork rules override upstream.
+[Fork rules](docs/unraid-agent-rules.md) first. Keep `codex/unraid-mcp-web`, private config, HTTP MCP, separate web/Workspace. No unsafe bridges. Validated baseline: `4779e45a4dc7e81bded1b43a708281fc55cd3988`. Fork rules override upstream.
 
 ## Start here
 Read ROADMAP.md, CONTRIBUTING.md, issues and docs/architecture.md. Ask about UX decisions.
