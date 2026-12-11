@@ -477,6 +477,22 @@ mod tests {
     }
 
     #[test]
+    fn drawing_create_only_export_still_plans_the_same_revision_guarded_path() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        std::fs::create_dir_all(root.join("Public")).unwrap();
+        let args = json!({"sheet":"Sheet 1","path":"Public/sheet.svg","new_file":true});
+        let direct = json!({"params":{"name":"execute","arguments":{"command":"drawing.export","params":args}}});
+        let batch = batch(json!([{"command":"drawing.export","params":args}]));
+        std::fs::write(root.join("Public/sheet.svg"), b"existing drawing").unwrap();
+        for message in [direct, batch] {
+            let ops = operations(&root, &message, None).unwrap();
+            assert_eq!(ops, vec![FileOperation::ReadSources, FileOperation::Write("Public/sheet.svg".into())]);
+            assert!(check_revisions(&root, &ModelStatus::default(), &ops, &Value::Null).is_err());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn weld_file_operands_use_the_project_gate_and_inline_forms_do_not() {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
         std::fs::create_dir_all(root.join("Public")).unwrap();
