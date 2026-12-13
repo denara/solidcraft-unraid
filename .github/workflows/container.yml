@@ -40,7 +40,7 @@ jobs:
   proof:
     runs-on: ubuntu-24.04
     # Leave time for smoke tests and publication after a cold build.
-    timeout-minutes: 180
+    timeout-minutes: 240
     permissions:
       contents: read
       packages: write
