@@ -117,6 +117,31 @@ fn check_save(args: &Value) -> Result<(), String> {
     Ok(())
 }
 
+/// A network save can only write the design and its existing owned backup. In
+/// particular, omitting the field would use the saved design's export preference.
+fn disable_save_side_exports(args: &mut Value) -> Result<(), String> {
+    if args.is_null() {
+        *args = Value::Object(Default::default());
+    }
+    let args = args.as_object_mut().ok_or("save parameters must be an object")?;
+    if let Some(value) = args.get("also_export")
+        && !value.is_null()
+        && !value.as_array().is_some_and(Vec::is_empty)
+    {
+        return Err("automatic side exports are unavailable through the network gateway; export to explicit project paths".into());
+    }
+    args.insert("also_export".into(), Value::Array(Vec::new()));
+    Ok(())
+}
+
+fn prepare_save_command(args: &mut Value) -> Result<(), String> {
+    if matches!(args.get("command").and_then(Value::as_str), Some("file.save" | "file.save_as")) {
+        let params = args.as_object_mut().ok_or("a save needs command arguments")?.entry("params").or_insert(Value::Null);
+        disable_save_side_exports(params)?;
+    }
+    Ok(())
+}
+
 pub(crate) fn is_desktop_assistant_tool(name: &str) -> bool {
     name.starts_with("assistant_")
 }
@@ -135,6 +160,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
         }
         "save" => {
             check_save(value)?;
+            disable_save_side_exports(value)?;
             file_fields(root, value)
         }
         "export" | "screenshot" => file_fields(root, value),
@@ -145,10 +171,11 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
             if let Some(params) = value.get_mut("params") {
                 command["params"] = params.take();
             }
+            prepare_save_command(&mut command)?;
             commands(root, &mut command, 0)?;
             value["id"] = command["command"].take();
-            if let Some(params) = value.get_mut("params") {
-                *params = command["params"].take();
+            if let Some(params) = command.get_mut("params") {
+                value["params"] = params.take();
             }
             Ok(())
         }
@@ -158,6 +185,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
             {
                 *command = Value::String(id.trim().to_ascii_lowercase());
             }
+            prepare_save_command(value)?;
             commands(root, value, 0)
         }
         "batch" => {
@@ -174,6 +202,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
                 }
                 for step in steps {
                     normalize_batch_step(step)?;
+                    prepare_save_command(step)?;
                 }
             }
             commands(root, value, 0)
@@ -209,7 +238,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
             let (mapped, keys): (&str, &[&str]) = match command.as_str() {
                 "save" => {
                     check_save(&args)?;
-                    ("file.save", &["path", "format", "overwrite"])
+                    ("file.save", &["path", "format", "overwrite", "also_export"])
                 }
                 "open" => ("doc.open", &["path", "new_tab", "up", "names", "geometry"]),
                 "export" => (
@@ -266,6 +295,10 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 }
                 Some(id) if id.eq_ignore_ascii_case("diagnostics.report_issue") || id.eq_ignore_ascii_case("diagnostics.report_issue_status") => {
                     return Err("desktop issue reporting is unavailable through the network gateway".into());
+                }
+                Some(id) if id.starts_with("library.") => {
+                    // Local library places, copies and inventory operate outside the project gate.
+                    return Err("desktop library commands are unavailable through the network gateway".into());
                 }
                 Some("file.copy" | "file.move" | "file.trash" | "file.import" | "file.insert_gerber" | "file.gerber_files") => {
                     // Library changes carry their own file effects; Gerber scans sibling files and plugin imports dispatch outside this gate.
@@ -599,6 +632,33 @@ mod tests {
     }
 
     #[test]
+    fn every_network_save_route_overrides_inherited_side_exports() {
+        let root = std::env::temp_dir();
+        for (tool, mut args, field) in [
+            ("save", json!({"overwrite":true}), "/also_export"),
+            ("execute", json!({"command":"FILE.SAVE"}), "/params/also_export"),
+            ("call_command", json!({"id":"file.save"}), "/params/also_export"),
+            ("execute", json!({"command":"file.save_as","params":{"path":"part.sc"}}), "/params/also_export"),
+            ("batch", json!({"commands":[{"id":"save"}]}), "/commands/0/params/also_export"),
+            ("batch", json!({"commands":[{"id":"execute","params":{"command":"file.save_as"}}]}), "/commands/0/params/also_export"),
+            ("batch", json!({"commands":[{"id":"call_command","params":{"id":"file.save"}}]}), "/commands/0/params/also_export"),
+        ] {
+            prepare_tool(&root, tool, &mut args).unwrap();
+            assert_eq!(args.pointer(field), Some(&json!([])), "{tool}");
+        }
+        for (tool, mut args) in [
+            ("save", json!({"also_export":["step"]})),
+            ("execute", json!({"command":"file.save","params":{"also_export":["stl"]}})),
+            ("call_command", json!({"id":"file.save_as","params":{"also_export":["step"]}})),
+            ("batch", json!({"commands":[{"id":"save","params":{"also_export":["3mf"]}}]})),
+            ("batch", json!({"commands":[{"id":"execute","params":{"command":"file.save_as","params":{"also_export":["step"]}}}]})),
+            ("batch", json!({"commands":[{"id":"call_command","params":{"id":"file.save","params":{"also_export":["step"]}}}]})),
+        ] {
+            assert!(prepare_tool(&root, tool, &mut args).unwrap_err().contains("automatic side exports"), "{tool}");
+        }
+    }
+
+    #[test]
     fn hidden_temporary_and_backup_names_are_reserved() {
         let root = std::env::temp_dir();
         for name in [".private", "folder/.private", "part.tmp", "part.part", "part.upload", "part.solidcraft~", "part.solidcraft.bak", "part.BAK"] {
@@ -681,6 +741,9 @@ mod tests {
             "file.import",
             "file.insert_gerber",
             "file.gerber_files",
+            "library.places.list",
+            "library.entry.copy",
+            "LIBRARY.CREATE",
             "markup.list",
             "markup.add",
             "MARKUP.IMAGE",

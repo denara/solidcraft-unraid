@@ -86,8 +86,17 @@ function Invoke-CacheWsl($Settings,[string[]]$Arguments) {
   return $output.GetAwaiter().GetResult()
  } finally {$process.Dispose()}
 }
+function Get-BuildMemoryGiB($Settings,[string]$BuildScript,[int]$DefaultGiB,[bool]$ExplicitMemory) {
+ $setting=$Settings.PSObject.Properties['CadWebMemoryGiB']
+ if($null -eq $setting){return $DefaultGiB}
+ $value=$setting.Value
+ if(($value -isnot [int] -and $value -isnot [long]) -or $value -lt 12 -or $value -gt 17){throw 'CadWebMemoryGiB must be an integer from 12 to 17'}
+ if($BuildScript -ceq 'cad-web.sh' -and !$ExplicitMemory){return [int]$value}
+ return $DefaultGiB
+}
 function Read-StorageSettings([string]$Path) {
  $settings=Get-Content -LiteralPath $Path -Raw|ConvertFrom-Json
+ $null=Get-BuildMemoryGiB $settings '' 12 $false
  if($settings.Schema -ne 1 -or $settings.LimitGiB -lt 1 -or $settings.LimitGiB -gt 120 -or
     $settings.SystemReserveGiB -lt 30 -or $settings.CacheReserveGiB -lt 80){throw 'Invalid build-storage limits'}
  foreach($property in @('Root','Workspace')) {
@@ -176,7 +185,8 @@ if($NetworkContainer) {
  if($volumeLabels.'solidcraft.task' -cne $Task){throw 'Candidate test-volume ownership differs'}
  $network=@('--network',"container:$NetworkContainer")
 }
-$arguments=@('run')+$network+@('--name',$Name,'--label',"solidcraft.task=$Task",'--memory',"${MemoryGiB}g",'--cpus',"$Cpus",'--pids-limit','512',
+$buildMemory=Get-BuildMemoryGiB $settings $Script $MemoryGiB ($PSBoundParameters.ContainsKey('MemoryGiB'))
+$arguments=@('run')+$network+@('--name',$Name,'--label',"solidcraft.task=$Task",'--memory',"${buildMemory}g",'--cpus',"$Cpus",'--pids-limit','512',
  '-v',"$($settings.Workspace):/src",'-v',"$($settings.Target):/src/target",'-v',"$($settings.Registry):/usr/local/cargo/registry",'-v',"${proof}:/proof",'-w','/src','-e',"CARGO_BUILD_JOBS=$Jobs",'-e','CARGO_INCREMENTAL=0',$settings.ImageId,'sh',"/proof/$Script")
 $info=[Diagnostics.ProcessStartInfo]::new('docker');$info.UseShellExecute=$false;$info.CreateNoWindow=$true
 $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true

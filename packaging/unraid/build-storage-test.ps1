@@ -1,6 +1,17 @@
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/build-storage.ps1" -Mode Definitions
 function Assert($Condition,[string]$Reason){if(-not $Condition){throw $Reason}}
+Assert ((Get-BuildMemoryGiB ([pscustomobject]@{}) 'cad-web.sh' 12 $false) -eq 12) 'Without a local override the browser build must keep 12 GiB'
+$browserMemory=[pscustomobject]@{CadWebMemoryGiB=17}
+Assert ((Get-BuildMemoryGiB $browserMemory 'cad-web.sh' 12 $false) -eq 17) 'The browser CAD stage must take the dedicated override'
+Assert ((Get-BuildMemoryGiB $browserMemory 'workspace-web.sh' 12 $false) -eq 12) 'The workspace build must keep its own RAM cap'
+Assert ((Get-BuildMemoryGiB $browserMemory 'cad-web.sh' 4 $true) -eq 4) 'An explicitly lower cap must remain effective'
+foreach($invalidMemory in 18,17.5,'17',$null){
+ $invalidAccepted=$true
+ try {$null=Get-BuildMemoryGiB ([pscustomobject]@{CadWebMemoryGiB=$invalidMemory}) 'cad-web.sh' 12 $false}
+ catch {if($_.Exception.Message -cnotlike 'CadWebMemoryGiB*'){throw};$invalidAccepted=$false}
+ Assert (-not $invalidAccepted) 'An invalid browser RAM override must be refused'
+}
 $snapshot=[pscustomobject]@{CacheBytes=50GB;LimitBytes=120GB;SystemFreeBytes=70GB;SystemReserveBytes=30GB;CacheDiskFreeBytes=300GB;CacheReserveBytes=80GB}
 Assert ($null -eq (Get-StorageViolation $snapshot)) 'Normal build should proceed'
 $snapshot|Add-Member -NotePropertyName CachePhysicalBytes -NotePropertyValue 160GB
@@ -46,4 +57,4 @@ try {
  if(Test-Path -LiteralPath "$testRoot/external"){[IO.Directory]::Delete("$testRoot/external")}
  Remove-Item -LiteralPath $testRoot,$outside -Recurse -Force -ErrorAction SilentlyContinue
 }
-'PASS: cache limits, both disk reserves, strict build ownership and junction exclusion'
+'PASS: scoped browser RAM override, cache limits, both disk reserves, strict build ownership and junction exclusion'
