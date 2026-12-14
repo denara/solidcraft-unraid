@@ -1,5 +1,40 @@
 # Validated container updates
 
+## 2026-12-14 fixed SolidCraft v0.64.0 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0)
+was fixed at 40189b920eb77d274d3266567b6ee34d5688bbdd, after a8963a17ddf41e81559a14cb9f3a0e886ea1b79e.
+Fork main was already an ancestor of codex/unraid-mcp-web.
+
+The gateway keeps explicit project-relative destination checks for face DXF
+exports. Inline DXF does not write a file. Mesh and modelled-thread export
+options preserve the existing output paths and revisions. The multi-file split
+STEP route remains desktop-only. New 3D DXF import options keep the explicit
+source confined to the selected project, and the drawing print sheet filter does
+not alter the single PDF output path.
+
+The [exact upstream Docker workflow](https://github.com/tangency-labs/solidcraft/actions/runs/49191540149) passed. The release
+workflow also passed Linux x86_64 and Web (wasm). Local validation covered 47
+focused gateway tests, Clippy, licenses, and native and drawing format folding.
+The isolated candidate passed authenticated MCP, independent sessions, Workspace
+file revisions, uploads, delete/ZIP, observer, login and restart checks. The MCP
+SDK reopened a public format-64 design, wrote and reopened explicit part and
+assembly files, and preserved a format-79 drawing's PNG bytes in format 90. It also reopened and saved format-81, format-84, format-86, format-88 and format-90 drawings without changing their source bytes or embedded PNGs.
+Chromium verified all six Workspace languages before and after sign-in, fallback,
+remembered selection, keyboard controls, offline CAD and the separate CAD window.
+
+
+Source 8b8495782050c35c645b07d4bdac9fd0a2527c5c passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/49273236871).
+Anonymous pulls of the source tag and latest matched at sha256:474ad6c769d9ed5c76f031cbe544631274119b68a7432d0cada97a7942083106.
+Transfer archive solidcraft-unraid-upstream-40189b92-8b849578.tar has 648492032 bytes and SHA256 9d70ad95a876bfe5b585dcafc68fff88e68037cd6b89b0c07f141af318511eb3.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. The local Compose service was then stopped and retained. Two
+validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-12-13 fixed SolidCraft v0.63.0 release
 
 The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.63.0)
