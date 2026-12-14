@@ -271,6 +271,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             | "parameters.export"
             | "timeline.export_script"
             | "sketch.export_dxf"
+            | "file.export_face_dxf"
             | "sketch.export_svg"
             | "frame.export_cope_dxf"
             | "sheet.export_bend_table"
@@ -567,6 +568,7 @@ mod tests {
             "parameters.export",
             "timeline.export_script",
             "sketch.export_dxf",
+            "file.export_face_dxf",
             "sheet.export_dxf",
             "sheet.export_bend_table",
             "file.export_view_dxf",
