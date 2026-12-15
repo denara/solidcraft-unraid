@@ -238,7 +238,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
             let (mapped, keys): (&str, &[&str]) = match command.as_str() {
                 "save" => {
                     check_save(&args)?;
-                    ("file.save", &["path", "format", "overwrite", "also_export"])
+                    ("file.save", &["path", "format", "cache", "overwrite", "also_export"])
                 }
                 "open" => ("doc.open", &["path", "new_tab", "up", "names", "geometry"]),
                 "export" => (

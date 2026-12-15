@@ -198,7 +198,14 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     if format.is_some_and(|f| f.rsplit('.').next().is_some_and(|ext| ext.eq_ignore_ascii_case("obj"))) {
                         // The material library is a fixed sibling, written before the OBJ.
                         // Protect it even when this particular model has no material bytes.
-                        let sibling = Path::new(&path).with_extension("mtl");
+                        // Match the worker's actual destination. Only an OBJ suffix is replaced;
+                        // custom dotted names retain their suffix before `.mtl` is appended.
+                        let mesh = Path::new(&path);
+                        let sibling = if mesh.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("obj")) {
+                            mesh.with_extension("mtl")
+                        } else {
+                            std::path::PathBuf::from(format!("{path}.mtl"))
+                        };
                         let sibling = sibling.to_str().ok_or("OBJ material file name is not valid UTF-8")?;
                         if sibling == path {
                             return Err("OBJ output must differ from its .mtl material file; use an .obj name".into());
@@ -407,7 +414,12 @@ mod tests {
             assert!(check_revisions(&root, &ModelStatus::default(), &ops, &Value::Null).is_err());
             let revision = crate::workspace_files::revision(&root, "Public/part.mtl").unwrap().unwrap();
             check_revisions(&root, &ModelStatus::default(), &ops, &json!({"Public/part.mtl":revision})).unwrap();
-            assert!(operations(&root, &call(id, json!({"path":"Public/part.mtl","format":"obj"})), None).is_err());
+            for (name, material) in [("part.OBJ", "part.mtl"), ("part.2", "part.2.mtl"), ("part.mtl", "part.mtl.mtl")] {
+                let mesh = format!("Public/{name}");
+                let mtl = format!("Public/{material}");
+                let message = call(id, json!({"path":mesh,"format":"obj"}));
+                assert_eq!(operations(&root, &message, None).unwrap(), vec![FileOperation::Write(mtl), FileOperation::Write(mesh)]);
+            }
         }
         assert!(operations(&root, &call("file.export_urdf", json!({"path":"Public/part.step"})), None).unwrap_err().contains("URDF"));
         assert!(operations(&root, &call("file.export_sdf", json!({"path":"Public/part.step"})), None).unwrap_err().contains("SDF"));
