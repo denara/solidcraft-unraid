@@ -1,5 +1,41 @@
 # Validated container updates
 
+## 2026-12-15 fixed SolidCraft v0.65.0 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.65.0)
+was fixed at 21255f2de0b0f88dd3c46a7cec46fe42fcbf8677, after 40189b920eb77d274d3266567b6ee34d5688bbdd.
+Fork main was already an ancestor of codex/unraid-mcp-web.
+
+OBJ exports use separate strong revisions for the mesh and its material file.
+Only a final .obj is replaced by .mtl; a dotted custom name retains its suffix.
+Network saves still suppress sibling exports. Desktop sends and library transfers
+remain unavailable through the gateway. Linked-design imports and metadata retain
+the project-relative source gate. The observer copies completed display values but
+does not share the editor's in-flight mesh or plan state.
+
+The [exact upstream Docker workflow](https://github.com/tangency-labs/solidcraft/actions/runs/49433448963) passed. The release
+workflow also passed Linux x86_64 and Web (wasm). Local validation covered 47
+focused gateway tests, five observer cache tests, desktop and kernel stub compilation,
+Clippy, licenses, and native and drawing format folding.
+The isolated candidate passed authenticated MCP, independent sessions, Workspace
+file revisions, uploads, delete/ZIP, observer, login and restart checks. The MCP
+SDK reopened a public format-64 design, wrote and reopened explicit part and
+assembly files, and preserved a format-79 drawing's PNG bytes in format 92. It also reopened and saved format-81, format-84, format-86, format-88, format-90 and format-91 drawings without changing their source bytes or embedded PNGs.
+Chromium verified all six Workspace languages before and after sign-in, fallback,
+remembered selection, keyboard controls, offline CAD and the separate CAD window.
+
+
+Source f175eb3e0381e741714ff78c4c8aa79edbd83abd passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/49536465290).
+Anonymous pulls of the source tag and latest matched at sha256:46a7ce23cda609188001cb700b553be40adb5eee60de1b59e17d528efb2db81d.
+Transfer archive solidcraft-unraid-upstream-21255f2d-f175eb3e.tar has 655161856 bytes and SHA256 f828329b83c00b1172d5652e2104c89760403190d678ebbbcb71a98f04b77358.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. The local Compose service was then stopped and retained. Two
+validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-12-14 fixed SolidCraft v0.64.0 release
 
 The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0)
@@ -19,7 +55,7 @@ focused gateway tests, Clippy, licenses, and native and drawing format folding.
 The isolated candidate passed authenticated MCP, independent sessions, Workspace
 file revisions, uploads, delete/ZIP, observer, login and restart checks. The MCP
 SDK reopened a public format-64 design, wrote and reopened explicit part and
-assembly files, and preserved a format-79 drawing's PNG bytes in format 90. It also reopened and saved format-81, format-84, format-86, format-88 and format-90 drawings without changing their source bytes or embedded PNGs.
+assembly files, and preserved a format-79 drawing's PNG bytes in format 91. It also reopened and saved format-81, format-84, format-86, format-88 and format-90 drawings without changing their source bytes or embedded PNGs.
 Chromium verified all six Workspace languages before and after sign-in, fallback,
 remembered selection, keyboard controls, offline CAD and the separate CAD window.
 
