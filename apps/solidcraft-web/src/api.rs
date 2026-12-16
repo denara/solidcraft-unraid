@@ -41,14 +41,17 @@ fn error(message: &str) -> JsValue {
 }
 
 impl Api {
-    pub fn install(sender: Sender<ControlRequest>, ctx: egui::Context) -> Result<Self, JsValue> {
-        let api = Self { sender, pending: Rc::default(), ctx };
+    pub fn new(sender: Sender<ControlRequest>, ctx: egui::Context) -> Self {
+        Self { sender, pending: Rc::default(), ctx }
+    }
+
+    pub fn install(&self) -> Result<(), JsValue> {
         let object = js_sys::Object::new();
-        let request = api.clone();
-        let execute = api.clone();
-        let commands = api.clone();
-        let inspect = api.clone();
-        let buttons = api.ctx.clone();
+        let request = self.clone();
+        let execute = self.clone();
+        let commands = self.clone();
+        let inspect = self.clone();
+        let buttons = self.ctx.clone();
         for (name, function) in [
             (
                 "request",
@@ -85,7 +88,7 @@ impl Api {
         }
         let window = web_sys::window().ok_or_else(|| error("no window"))?;
         js_sys::Reflect::set(&window, &"solidcraft".into(), &object)?;
-        Ok(api)
+        Ok(())
     }
 
     fn request(&self, method: &str, params: Result<Value, String>) -> js_sys::Promise {

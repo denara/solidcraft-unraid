@@ -27,6 +27,8 @@ mod install;
 mod keep;
 #[cfg(target_arch = "wasm32")]
 mod linked;
+#[cfg(target_arch = "wasm32")]
+mod mesh_loader;
 #[cfg(any(target_arch = "wasm32", test))]
 mod mouse_buttons;
 #[cfg(any(target_arch = "wasm32", test))]
@@ -114,16 +116,6 @@ impl Launch {
         }
         url.to_string()
     }
-}
-
-/// A design just opened from a link is a clean copy under the link's name: its saved state is
-/// the loaded state, so the tab shows no unsaved mark and the autosave (kept only while the
-/// design is dirty) records nothing until the first edit (#17519).
-#[cfg(any(target_arch = "wasm32", test))]
-fn adopt_linked_design(session: &mut solidcraft_engine::Session, name: String) {
-    session.path = None;
-    session.doc_mut().name = name;
-    session.mark_saved();
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
@@ -327,29 +319,21 @@ mod web {
     /// distance from the eye (#1434). egui's own pass has none: the scene is drawn offscreen.
     const DEPTH_BITS: u8 = 32;
 
-    /// The loading animation (assets/styles/web/loading-logo.svg) settles into the finished mark
-    /// about 3.2 s after the page starts; this adds a short hold. The app doesn't land before it.
-    const LOADING_MIN_MS: f64 = 3600.0;
+    /// The tone (`dark` or `light`) the loading screen in index.html opens with: the app's last.
+    const LOADING_TONE_KEY: &str = "solidcraft.loading-tone";
     /// The fade from the loading screen into the app.
     const LOADING_FADE_MS: i32 = 300;
 
-    /// Take the loading screen away once the animation has played to the finished mark: wait out
-    /// what is left of `LOADING_MIN_MS`, fade it, then remove it.
+    /// Fade out the loading screen after the app starts. Background tabs can suspend animation
+    /// frames, so clearing the screen must also work without another paint.
     fn dismiss_loading(el: web_sys::Element) {
         let Some(window) = web_sys::window() else {
             el.remove();
             return;
         };
-        let now = window.performance().map_or(LOADING_MIN_MS, |p| p.now());
-        let wait = (LOADING_MIN_MS - now).max(0.0) as i32;
-        let fade = wasm_bindgen::closure::Closure::once_into_js(move || {
-            let _ = el.set_attribute("class", "done");
-            let gone = wasm_bindgen::closure::Closure::once_into_js(move || el.remove());
-            if let Some(window) = web_sys::window() {
-                let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(gone.unchecked_ref(), LOADING_FADE_MS);
-            }
-        });
-        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(fade.unchecked_ref(), wait);
+        let _ = el.set_attribute("class", "done");
+        let gone = wasm_bindgen::closure::Closure::once_into_js(move || el.remove());
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(gone.unchecked_ref(), LOADING_FADE_MS);
     }
 
     /// Seconds between autosaves of unsaved work.
@@ -520,6 +504,7 @@ mod web {
         app: SolveApp,
         launch: crate::Launch,
         linked: crate::linked::Download,
+        meshes: crate::mesh_loader::Loader,
         full_url: Option<String>,
         api: Api,
         form_check_worker: Rc<crate::form_check_worker::FormCheckWorker>,
@@ -581,6 +566,8 @@ mod web {
         /// (#10198): the answer to come and what follows it ([`Shell::restored`]).
         restoring: Option<(std::sync::mpsc::Receiver<serde_json::Value>, keep::AfterOpen)>,
         form_restoring: Option<FormRestoring>,
+        /// The tone last kept for the loading screen ([`Shell::store_loading_tone`]).
+        loading_tone: Option<bool>,
     }
 
     impl Shell {
@@ -684,6 +671,19 @@ mod web {
         /// closed, or the page going away ([`keep_when_hidden`], #23271). Other pages of the app
         /// keep theirs in the same entry, so what is stored now is read first and this page's
         /// changes go on top. Changes the storage refuses (full) stay, and go with the next one.
+        /// Keep the theme's tone for the next start's loading screen (index.html reads
+        /// `LOADING_TONE_KEY` before anything else draws), so it opens light or dark as the app will.
+        fn store_loading_tone(&mut self, ctx: &egui::Context) {
+            let dark = ctx.global_style().visuals.dark_mode;
+            if !self.launch.persists() || self.loading_tone == Some(dark) {
+                return;
+            }
+            self.loading_tone = Some(dark);
+            if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+                let _ = storage.set_item(LOADING_TONE_KEY, if dark { "dark" } else { "light" });
+            }
+        }
+
         fn store_view_memory(&mut self) {
             use solidcraft_ui_egui::documents::{view_memory_changed, view_memory_saved, view_memory_to_save};
             if !view_memory_changed(&self.app) {
@@ -1603,6 +1603,7 @@ mod web {
             self.files_tick(ctx);
             self.workspace_import_tick(ctx);
             self.store_view_memory();
+            self.store_loading_tone(ctx);
             self.files.suppress_recovery_after_leave.set(crate::suppress_recovery_after_leave(&self.app.preferences));
             UNSAVED.with(|u| u.set(self.asks_before_unload()));
             DESIGN_SHOWN.with(|d| d.set(solidcraft_ui_egui::toolbar::design_shown(&self.app)));
@@ -1633,6 +1634,7 @@ mod web {
         }
         fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
             self.linked.tick(&mut self.app, ui.ctx());
+            self.meshes.tick(&mut self.app, ui.ctx(), self.launch.persists());
             self.restored();
             UNSAVED.with(|u| u.set(self.asks_before_unload()));
             if self.launch.embed {
@@ -1876,9 +1878,18 @@ mod web {
                             let saved = window.local_storage().ok().flatten().and_then(|s| s.get_item(&crate::view_memory_key()).ok().flatten());
                             solidcraft_ui_egui::documents::use_host_view_memory(&mut app, saved.as_deref());
                         }
+                        let api = Api::new(sender, cc.egui_ctx.clone());
                         if launch.persists() {
-                            files::start(&files, crate::suppress_recovery_after_leave(&app.preferences));
+                            // File commands are available once persisted designs are in the engine's files.
+                            let storage_api = api.clone();
+                            files::start(&files, crate::suppress_recovery_after_leave(&app.preferences), move |files| {
+                                if let Err(e) = storage_api.install() {
+                                    files.say(format!("SolidCraft browser API: {e:?}"), true);
+                                }
+                            });
                             give_up_autosave_on_leave(&window, files.clone());
+                        } else {
+                            api.install().map_err(|e| format!("SolidCraft browser API: {e:?}"))?;
                         }
                         #[cfg(feature = "usage-stats")]
                         if launch.persists() {
@@ -1908,7 +1919,6 @@ mod web {
                         let pointer_stream = crate::pointer_stream::install(&window, &mouse_canvas, &cc.egui_ctx);
                         crate::pen_detection::install(&mut app, &window, &cc.egui_ctx);
                         let wheel_samples = crate::wheel_samples::install(&window);
-                        let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("SolidCraft browser API: {e:?}"))?;
                         let (workspace_import, importing) = crate::workspace_import::start(&cc.egui_ctx);
                         if importing {
                             app.set_status("Gespeichertes Modell wird als eigenständige Browserkopie geladen …", false);
@@ -1920,6 +1930,7 @@ mod web {
                             app,
                             launch,
                             linked,
+                            meshes: Default::default(),
                             full_url,
                             api,
                             form_check_worker,
@@ -1957,6 +1968,7 @@ mod web {
                             all_kept: false,
                             restoring: None,
                             form_restoring: None,
+                            loading_tone: None,
                         }))
                     }),
                 )
@@ -2043,16 +2055,6 @@ mod tests {
         let viewer = Launch::parse("?embed=viewer&open=https://example.org/a.sc");
         assert!(viewer.embed && !viewer.editor, "any other value is the viewer embed, as before");
         assert!(!Launch::parse("?other=editor").editor);
-    }
-
-    #[test]
-    fn a_design_opened_from_a_link_is_clean_until_edited() {
-        let mut session = solidcraft_engine::Session::default();
-        adopt_linked_design(&mut session, "arm".into());
-        assert_eq!(session.doc.name, "arm");
-        assert!(!session.is_dirty(), "a linked design is not unsaved work, so nothing is autosaved for it");
-        session.doc_mut().name = "arm 2".into();
-        assert!(session.is_dirty(), "an edit makes it unsaved");
     }
 
     #[test]

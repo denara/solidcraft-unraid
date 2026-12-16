@@ -134,6 +134,9 @@ struct App {
     /// Brackets the touchpad's swipes (winit sends pixels only for it, #15353).
     #[cfg(target_os = "windows")]
     wheel_gestures: solidcraft_ui_egui::WebWheelGestures,
+    /// Whether the active window adapter is OpenGL (updated at startup and in `device_recreated`).
+    #[cfg(target_os = "windows")]
+    gl_backend_active: bool,
 }
 
 /// Flushes the stored settings with the background effect off; false when none was stored.
@@ -267,6 +270,8 @@ impl eframe::App for App {
         if system_quit::requested() {
             self.solve.quit_requested = true;
         }
+        #[cfg(target_os = "windows")]
+        self.reconcile_gl_titlebar(ctx);
         // The window shows with its first frame: the starting page, before the slow setup.
         let mut setup = std::mem::take(&mut self.setup);
         let starting = setup.logic(self, ctx);
@@ -733,8 +738,14 @@ fn graphics_restart_program(
 }
 
 /// Keep launch-scoped settings through a UI restart. Safe mode and the sample are one-shot;
-/// original file arguments are replaced by the current saved tabs at shutdown.
+/// original file arguments are replaced by the current saved tabs at shutdown. A launch for a
+/// `solidcraft://` link ([`startup::open_url_argument`]) applied none of its other arguments, so
+/// its restart keeps none either.
 fn graphics_restart_args(args: impl IntoIterator<Item = String>) -> Vec<String> {
+    let args: Vec<String> = args.into_iter().collect();
+    if startup::open_url_argument(args.iter().map(std::ffi::OsString::from)).is_some() {
+        return Vec::new();
+    }
     let mut retained = Vec::new();
     let mut args = args.into_iter();
     while let Some(argument) = args.next() {
@@ -873,9 +884,31 @@ impl App {
         self.recovery.setup = Some(setup);
         self.solve.graphics.replaced = self.recovery.losses;
         self.solve.graphics.software = software;
+        #[cfg(target_os = "windows")]
+        {
+            self.gl_backend_active = rs.adapter.get_info().backend == eframe::wgpu::Backend::Gl;
+            let ctx = self.ctx.clone();
+            self.reconcile_gl_titlebar(&ctx);
+        }
         let message = self.recovery.message(self.recovery.switched);
         log::warn!("graphics: {message}");
         self.solve.set_status(message, false);
+    }
+
+    /// Reconciles custom title-bar state after startup (device recovery or surface recreation):
+    /// if a Windows OpenGL surface fell back to presenting directly on the parent window, drop the
+    /// custom title bar and restore OS decorations (#2063, #22530).
+    #[cfg(target_os = "windows")]
+    fn reconcile_gl_titlebar(&mut self, ctx: &egui::Context) {
+        if !self.solve.custom_titlebar || !self.gl_backend_active {
+            return;
+        }
+        if startup::system_title_bar_for_adapter(true, eframe::wgpu::Backend::Gl, false) {
+            self.solve.custom_titlebar = false;
+            self.solve.native_resize_border = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
+            solidcraft_engine::note!("SolidCraft window: using the system title bar with OpenGL");
+        }
     }
 
     /// The 3D view's setup on a new device, a step a frame until it is done (`view_step`).
@@ -2320,12 +2353,14 @@ pub fn run() -> eframe::Result {
     let recovery_dir = solidcraft_engine::recovery::default_dir();
     #[cfg(target_os = "macos")]
     watchdog::start_helper(None, restart.as_ref());
-    // Windows with only OpenGL to start: the system title bar instead of ours (#2063).
+    // Our own runner runs the window, unless eframe is asked for or safe mode is on (`own_runner::chosen`).
+    let own_runner = own_runner::chosen(safe);
+    // Windows with only OpenGL to start uses the system title bar (#2063).
     let started = match &wgpu_options.wgpu_setup {
         eframe::egui_wgpu::WgpuSetup::CreateNew(setup) => setup.instance_descriptor.backends,
         _ => eframe::wgpu::Backends::all(),
     };
-    let custom_titlebar = CUSTOM_TITLEBAR && app_titlebar_wanted() && !startup::system_title_bar(cfg!(target_os = "windows"), started);
+    let custom_titlebar = CUSTOM_TITLEBAR && app_titlebar_wanted() && !startup::system_title_bar(cfg!(target_os = "windows"), started, false);
     solidcraft_engine::crash::phase("window");
     // The control channel's wake (#743): eframe's event loop proxy, handed over when the loop
     // starts, so the control server serves requests without waiting for a GUI frame.
@@ -2407,8 +2442,6 @@ pub fn run() -> eframe::Result {
     #[cfg(target_os = "windows")]
     winit::platform::windows::set_touchpad_wheels(true);
     mark("run_native");
-    // Our own runner runs the window, unless eframe is asked for or safe mode is on (`own_runner::chosen`).
-    let own_runner = own_runner::chosen(safe);
     #[cfg(all(unix, not(target_os = "macos")))]
     let own_x11 = x11;
     #[cfg(not(all(unix, not(target_os = "macos"))))]
@@ -2434,10 +2467,9 @@ pub fn run() -> eframe::Result {
         desktop_chooser::start(&cc.egui_ctx);
         let mut app = SolveApp::new(Session::default(), services(cc, native_window.as_deref(), &dialog_folder));
         app.apply_off_thread = Some(solidcraft_ui_egui::dialogs::APPLY_AT_ONCE);
-        // Windows with OpenGL picked among every backend (the standard GPU startup): the
-        // system title bar after all, as an OpenGL-only start gets it (#22530, #2063).
+        // Windows with OpenGL picked among every backend uses the system title bar (#22530, #2063).
         let picked = cc.wgpu_render_state.as_ref().map(|rs| rs.adapter.get_info().backend);
-        let opengl_window = picked.is_some_and(|b| startup::system_title_bar_for_adapter(cfg!(target_os = "windows"), b));
+        let opengl_window = picked.is_some_and(|b| startup::system_title_bar_for_adapter(cfg!(target_os = "windows"), b, false));
         let switch_to_system = custom_titlebar && opengl_window;
         let custom_titlebar = custom_titlebar && !opengl_window;
         if switch_to_system {
@@ -2714,11 +2746,13 @@ pub fn run() -> eframe::Result {
             window_move,
             #[cfg(target_os = "windows")]
             wheel_gestures: solidcraft_ui_egui::WebWheelGestures::every_point_swipes(),
+            #[cfg(target_os = "windows")]
+            gl_backend_active: picked == Some(eframe::wgpu::Backend::Gl),
         })
     };
     let mut kept = None;
     let result = if own_runner {
-        own_runner::run(options, make, own_x11, &own_wake, &mut kept)
+        own_runner::run(options, make, own_x11, &own_wake, None, &mut kept)
     } else {
         eframe::run_native("SolidCraft", options, Box::new(move |cc| make(cc, None).map(|app| Box::new(app) as Box<dyn eframe::App>)))
     };
