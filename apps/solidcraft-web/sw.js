@@ -275,8 +275,10 @@ async function asset(event) {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (RETIRE || request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  const path = request.url.split(/[?#]/)[0];
-  const start = request.mode === "navigate" && (path === url("") || path === url("index.html"));
+  const { origin, pathname } = new URL(request.url);
+  if (RETIRE || request.method !== "GET" || origin !== self.location.origin) return;
+  // The Unraid server owns Workspace pages, assets and API requests under the root CAD scope.
+  if (PATH === "/" && (pathname === "/workspace" || pathname.startsWith("/workspace/"))) return;
+  const start = request.mode === "navigate" && (pathname === PATH || pathname === `${PATH}index.html`);
   event.respondWith(start ? launchOrKept(event) : asset(event));
 });

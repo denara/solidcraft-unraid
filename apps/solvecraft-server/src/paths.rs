@@ -152,6 +152,7 @@ pub fn prepare_tool(root: &Path, tool: &str, value: &mut Value) -> Result<(), St
     }
     match tool {
         "crash_reports" => Err("shared desktop crash reports are unavailable through the network gateway".into()),
+        "run_script" => Err("script outputs cannot be preflighted through the network gateway; use an inline batch".into()),
         name if is_desktop_assistant_tool(name) => Err("desktop assistant tools are unavailable through the network gateway".into()),
         name if name.contains('.') => Err("dynamic plugin tools are unavailable through the network gateway; use execute for engine commands".into()),
         "open" => {
@@ -219,6 +220,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
     let args = object.get("params").cloned().unwrap_or(Value::Null);
     let (mapped, params) = match command.trim() {
         "crash_reports" => return Err("shared desktop crash reports are unavailable through the network gateway".into()),
+        "run_script" => return Err("script outputs cannot be preflighted through the network gateway; use an inline batch".into()),
         "execute" | "call_command" => {
             let field = if command == "execute" { "command" } else { "id" };
             let inner = args.get(field).and_then(Value::as_str).ok_or("a batch command step needs an engine command id")?;
@@ -247,6 +249,7 @@ fn normalize_batch_step(step: &mut Value) -> Result<(), String> {
                         "path",
                         "format",
                         "bodies",
+                        "instance_suffix",
                         "mesh_prefix",
                         "effort",
                         "velocity",
@@ -727,6 +730,12 @@ mod tests {
     #[test]
     fn desktop_only_commands_are_rejected_before_dispatch() {
         let root = std::env::temp_dir();
+        let script = json!({"source":"1 + 1"});
+        let mut direct = script.clone();
+        let mut batch = json!({"commands":[{"id":"run_script","params":script}]});
+        for (tool, call) in [("run_script", &mut direct), ("batch", &mut batch)] {
+            assert!(prepare_tool(&root, tool, call).unwrap_err().contains("script outputs cannot be preflighted"));
+        }
         for id in [
             "plugin.inspect",
             "plugin.install",

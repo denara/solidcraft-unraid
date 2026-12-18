@@ -93,7 +93,7 @@ pub fn run_api(site: &str, smoke: bool) -> Result<(), String> {
     }
     let chrome = find_chrome().ok_or("web-api-test: Chrome not found (set CHROME to its executable)")?;
     let work = TempDir::new()?;
-    let server = Server::start(site.clone())?;
+    let server = Server::start(PREFIX, site.clone())?;
     server.set(Mode::Serve(site));
     let browser = Chrome::launch(&chrome, &work.0.join("profile"))?;
     let mut cdp = browser.connect()?;
@@ -977,7 +977,8 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
     let _ = std::fs::remove_file(dev.join("build.json"));
     web_offline::retire(root, &dev)?;
 
-    let server = Server::start(v2.clone())?;
+    check_root_workspace(&chrome, &work.0.join("root-profile"), &v1)?;
+    let server = Server::start(PREFIX, v2.clone())?;
     let browser = Chrome::launch(&chrome, &work.0.join("profile"))?;
     let mut cdp = browser.connect()?;
     // Every file any build keeps, by name (the state counts a cache's entries among them).
@@ -1264,6 +1265,33 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
     Ok(())
 }
 
+/// With CAD installed at the origin root (as on Unraid), a Workspace page and its requests
+/// still reach the server even when the browser places it under the root worker's scope.
+fn check_root_workspace(chrome: &Path, profile: &Path, site: &Path) -> Result<(), String> {
+    let server = Server::start("/", site.to_path_buf())?;
+    server.set(Mode::Serve(site.to_path_buf()));
+    let origin = format!("http://127.0.0.1:{}", server.port);
+    let browser = Chrome::launch(chrome, profile)?;
+    let mut cad = browser.connect()?;
+    cad.call("Page.navigate", json!({"url": format!("{origin}/")}))?;
+    wait_for(&mut cad, "!!navigator.serviceWorker.controller", "the root CAD worker takes control", |value| value == true)?;
+
+    let mut workspace = browser.new_tab()?;
+    workspace.call("Page.navigate", json!({"url": format!("{origin}/workspace/login")}))?;
+    let ready = "location.pathname === '/workspace/login' && document.readyState === 'complete'";
+    wait_for(&mut workspace, ready, "the Workspace login loads", |value| value == true)?;
+    let page = workspace.eval("document.body.textContent.trim()")?;
+    if page != "Workspace login" {
+        return Err(format!("the root CAD worker blocked the Workspace login: {page}"));
+    }
+    let api = workspace.eval("fetch('/workspace/api?check=1').then(async response => [response.status, await response.text()])")?;
+    if api != json!([200, "Workspace API"]) {
+        return Err(format!("the root CAD worker blocked a Workspace request: {api}"));
+    }
+    println!("ok    root CAD worker: Workspace login and API reach the server");
+    Ok(())
+}
+
 /// What a launch shows: the page, which build it is, whether it started, the worker's caches.
 const STATE_JS: &str = "(async () => {
   const scope = new URL('.', location.href).href;
@@ -1521,8 +1549,8 @@ impl Gate {
 }
 
 impl Server {
-    /// Serves the app at PREFIX in the server's mode, and `elsewhere` at ELSEWHERE (always online).
-    fn start(elsewhere: PathBuf) -> Result<Server, String> {
+    /// Serves the app at `prefix` in the server's mode, and `elsewhere` at ELSEWHERE (always online).
+    fn start(prefix: &'static str, elsewhere: PathBuf) -> Result<Server, String> {
         let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("server: {e}"))?;
         let port = listener.local_addr().map_err(|e| format!("server: {e}"))?.port();
         let mode = Arc::new(Mutex::new(Mode::Refuse));
@@ -1536,7 +1564,7 @@ impl Server {
                 let (shared, asked, held, wasm, door, elsewhere) =
                     (shared.clone(), asked.clone(), held.clone(), wasm.clone(), door.clone(), elsewhere.clone());
                 std::thread::spawn(move || {
-                    answer(stream, &shared, &Counters { slow: &asked, checks: &held, app_wasm: &wasm, gate: &door }, &elsewhere)
+                    answer(stream, &shared, &Counters { slow: &asked, checks: &held, app_wasm: &wasm, gate: &door }, prefix, &elsewhere)
                 });
             }
         });
@@ -1587,7 +1615,7 @@ struct Counters<'a> {
     gate: &'a Gate,
 }
 
-fn answer(mut stream: TcpStream, shared: &Mutex<Mode>, seen: &Counters, elsewhere: &Path) {
+fn answer(mut stream: TcpStream, shared: &Mutex<Mode>, seen: &Counters, prefix: &str, elsewhere: &Path) {
     let Ok(read) = stream.try_clone() else { return };
     let mut reader = BufReader::new(read);
     let mut request = String::new();
@@ -1613,15 +1641,20 @@ fn answer(mut stream: TcpStream, shared: &Mutex<Mode>, seen: &Counters, elsewher
     }
     let path = request.split_whitespace().nth(1).unwrap_or("/");
     let path = path.split('?').next().unwrap_or_default();
-    if path == SIGN_IN {
-        let body = b"<!DOCTYPE html><html><body>Sign in</body></html>";
-        let head = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-        let _ = stream.write_all(head.as_bytes()).and_then(|()| stream.write_all(body));
+    let separate_route = match (prefix, path) {
+        (_, SIGN_IN) => Some(("text/html", "<!DOCTYPE html><html><body>Sign in</body></html>")),
+        ("/", "/workspace/login") => Some(("text/html", "<!DOCTYPE html><html><body>Workspace login</body></html>")),
+        ("/", "/workspace/api") => Some(("text/plain", "Workspace API")),
+        _ => None,
+    };
+    if let Some((kind, body)) = separate_route {
+        let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+        let _ = stream.write_all(head.as_bytes()).and_then(|()| stream.write_all(body.as_bytes()));
         return;
     }
     let (file, other) = match path.strip_prefix(ELSEWHERE) {
         Some(f) => (Some(f), true),
-        None => (path.strip_prefix(PREFIX), false),
+        None => (path.strip_prefix(prefix), false),
     };
     let file = file.map(|f| if f.is_empty() { "index.html" } else { f }).filter(|f| !f.contains(".."));
     let app_wasm = file.is_some_and(|f| f.starts_with("app-") && f.ends_with(".wasm"));

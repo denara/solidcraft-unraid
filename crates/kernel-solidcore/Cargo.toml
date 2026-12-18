@@ -56,4 +56,9 @@ dhat = "0.3.3"
 [features]
 # Solidcore's own profiler, written as JSON Lines through `write_kernel_profiles`.
 solidcore-profile = ["solidcraft-smlib/solidcore-profile"]
+solidcore-attempts = ["solidcraft-smlib/solidcore-attempts"]
+# solidcore held as if it were another kernel, for measurement only (docs/design/kernel-layer.md
+# §12): with SOLIDCRAFT_KERNEL=loopback every solid body solidcore makes is held behind the
+# held-body handle, its record made only when read, and every read counted. Without the
+# variable it changes nothing. Off by default; no build we ship turns it on.
 backend-loopback = []

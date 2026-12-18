@@ -2,7 +2,7 @@
 # Build locally; the runtime needs neither a display nor GPU access.
 FROM rust:1.99.1-bookworm AS toolchain
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    pkg-config libxkbcommon-dev libwayland-dev libasound2-dev \
+    clang pkg-config libxkbcommon-dev libwayland-dev libasound2-dev \
     libegl1-mesa-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN rustup target add wasm32-unknown-unknown && rustup component add rustfmt clippy
@@ -21,9 +21,11 @@ RUN --mount=type=bind,source=packaging/unraid/install-web-tools.sh,target=/tmp/i
     --mount=type=bind,from=web-tools,target=/tmp/web-tools \
     sh /tmp/install-web-tools.sh install /tmp/Cargo.lock /tmp/web-tools
 COPY . .
+# Keep native symbols and unwind tables for diagnostics without shipping DWARF data.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \
+    CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=debuginfo \
     cargo build --release --locked -p solidcraft-cli -p solvecraft-server \
     && mkdir -p /out \
     && cp target/release/solidcraft-cli target/release/solvecraft-cli target/release/solvecraft-server /out/
