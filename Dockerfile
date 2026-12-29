@@ -34,7 +34,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \
-    cd apps/solidcraft-web && CARGO_PROFILE_RELEASE_DEBUG=0 trunk build --release --locked --public-url ./
+    cd apps/solidcraft-web && CARGO_PROFILE_RELEASE_DEBUG=0 \
+    trunk build --release --locked --no-default-features --features unraid --public-url ./
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \

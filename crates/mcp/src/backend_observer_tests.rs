@@ -92,8 +92,9 @@ fn visual_revision_includes_camera_and_metadata_without_repeating_unchanged_fram
     let third = completed(&mut backend).unwrap()["revision"].as_u64().unwrap();
     assert!(third > second, "view-only analysis changes must invalidate the observer frame");
     backend.session.isocurves.clear();
-    backend.session.comb =
-        Some(solidcraft_engine::CombView { picks: Vec::new(), density: 2, length: 1.0, fixed_scale: None, scale: 1.0, teeth: Vec::new() });
+    backend.session.execute("inspect.curvature_comb", &json!({"add":true})).unwrap();
+    let observer = backend.session.observation_snapshot();
+    assert!(!Arc::ptr_eq(backend.session.comb.as_ref().unwrap(), observer.comb.as_ref().unwrap()));
     backend.observer_start(&json!({"revision": third}), Some(renderer())).unwrap();
     assert!(completed(&mut backend).unwrap()["revision"].as_u64().unwrap() > third);
 }
@@ -124,14 +125,10 @@ fn hostile_view_metadata_and_assembly_expansion_are_bounded_before_rendering() {
     assert!(backend.observer_start(&json!({}), Some(renderer())).is_err());
     assert!(backend.observer.job.is_none());
     backend.session.isocurves.clear();
-    backend.session.comb = Some(solidcraft_engine::CombView {
-        picks: Vec::new(),
-        density: 2,
-        length: 1.0,
-        fixed_scale: None,
-        scale: 1.0,
-        teeth: vec![vec![[Vec3::ZERO; 2]; MAX_POINTS / 2 + 1]],
-    });
+    backend.session.execute("inspect.curvature_comb", &json!({"add":true})).unwrap();
+    let comb = Arc::get_mut(backend.session.comb.as_mut().unwrap()).unwrap();
+    comb.density = 2000;
+    comb.picks = (0..51).map(|id| CombPick::Curve { sketch: id, curve: "Public curve".into() }).collect();
     assert!(backend.observer_start(&json!({}), Some(renderer())).is_err());
     assert!(backend.observer.job.is_none());
     backend.session.comb = None;
@@ -167,7 +164,7 @@ fn point_cloud_preview_is_explicitly_unavailable_before_rendering_and_hidden_sca
     use solidcraft_engine::doc::point_cloud::{ColorBy, Colors, PointCloud, Points};
     let mut backend = Headless::default();
     Arc::make_mut(&mut backend.session.doc).point_clouds.push(PointCloud {
-        id: 1,
+        id: solidcraft_engine::doc::ids::ObjectId::numbered(1),
         name: "Public scan".into(),
         file: "scan.xyz".into(),
         source: String::new(),

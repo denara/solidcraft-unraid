@@ -2,11 +2,13 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot/build-storage.ps1" -Mode Definitions
 function Assert($Condition,[string]$Reason){if(-not $Condition){throw $Reason}}
 Assert ((Get-BuildMemoryGiB ([pscustomobject]@{}) 'cad-web.sh' 12 $false) -eq 12) 'Without a local override the browser build must keep 12 GiB'
-$browserMemory=[pscustomobject]@{CadWebMemoryGiB=17}
-Assert ((Get-BuildMemoryGiB $browserMemory 'cad-web.sh' 12 $false) -eq 17) 'The browser CAD stage must take the dedicated override'
+$browserMemory=[pscustomobject]@{CadWebMemoryGiB=24}
+Assert ((Get-BuildMemoryGiB $browserMemory 'cad-web.sh' 12 $false) -eq 24) 'The browser CAD stage must take the dedicated override'
+Assert ((Get-BuildMemoryGiB ([pscustomobject]@{CadWebMemoryGiB=17}) 'cad-web.sh' 12 $false) -eq 17) 'The previous browser setting must remain valid'
 Assert ((Get-BuildMemoryGiB $browserMemory 'workspace-web.sh' 12 $false) -eq 12) 'The workspace build must keep its own RAM cap'
+Assert ((Get-BuildMemoryGiB $browserMemory 'native-and-gateway.sh' 12 $false) -eq 12) 'The native build must keep its own RAM cap'
 Assert ((Get-BuildMemoryGiB $browserMemory 'cad-web.sh' 4 $true) -eq 4) 'An explicitly lower cap must remain effective'
-foreach($invalidMemory in 18,17.5,'17',$null){
+foreach($invalidMemory in 11,25,23.5,'24',$null){
  $invalidAccepted=$true
  try {$null=Get-BuildMemoryGiB ([pscustomobject]@{CadWebMemoryGiB=$invalidMemory}) 'cad-web.sh' 12 $false}
  catch {if($_.Exception.Message -cnotlike 'CadWebMemoryGiB*'){throw};$invalidAccepted=$false}

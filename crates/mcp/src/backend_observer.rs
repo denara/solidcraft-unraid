@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 
 use serde_json::{Value, json};
-use solidcraft_engine::{Session, capture};
+use solidcraft_engine::{CombPick, Session, capture};
 use solidcraft_viewport::StandardView;
 
 use super::Headless;
@@ -161,16 +161,21 @@ fn snapshot_budget(s: &Session) -> Result<(), String> {
         return Err(BUDGET.into());
     }
     if let Some(comb) = &s.comb {
-        let points = comb.teeth.iter().fold(continuity, |n, teeth| n.saturating_add(teeth.len().saturating_mul(2)));
         if comb.picks.len() > 1024
-            || comb.teeth.len() > MAX_CURVES
-            || points > MAX_POINTS
             || !(2..=2000).contains(&comb.density)
             || !comb.length.is_finite()
-            || !comb.scale.is_finite()
             || comb.fixed_scale.is_some_and(|scale| !scale.is_finite())
-            || comb.teeth.iter().flatten().flatten().any(|point| !point.is_finite())
         {
+            return Err(BUDGET.into());
+        }
+        // The comb now stores only picks. Bound their requested sampling without
+        // invoking the editing session's lazy geometry cache on the stdio thread.
+        let curves = comb.picks.iter().try_fold(0usize, |total, pick| match pick {
+            CombPick::Face { count, .. } if (1..=50).contains(count) => Ok(total.saturating_add(count.saturating_mul(2))),
+            CombPick::Face { .. } => Err(BUDGET),
+            _ => Ok(total.saturating_add(1)),
+        })?;
+        if curves > MAX_CURVES || continuity.saturating_add(curves.saturating_mul(comb.density).saturating_mul(2)) > MAX_POINTS {
             return Err(BUDGET.into());
         }
     }

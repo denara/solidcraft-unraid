@@ -90,7 +90,7 @@ function Get-BuildMemoryGiB($Settings,[string]$BuildScript,[int]$DefaultGiB,[boo
  $setting=$Settings.PSObject.Properties['CadWebMemoryGiB']
  if($null -eq $setting){return $DefaultGiB}
  $value=$setting.Value
- if(($value -isnot [int] -and $value -isnot [long]) -or $value -lt 12 -or $value -gt 17){throw 'CadWebMemoryGiB must be an integer from 12 to 17'}
+ if(($value -isnot [int] -and $value -isnot [long]) -or $value -lt 12 -or $value -gt 24){throw 'CadWebMemoryGiB must be an integer from 12 to 24'}
  if($BuildScript -ceq 'cad-web.sh' -and !$ExplicitMemory){return [int]$value}
  return $DefaultGiB
 }

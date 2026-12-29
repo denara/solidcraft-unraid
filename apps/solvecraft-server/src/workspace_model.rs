@@ -88,7 +88,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
         Path::new(path).extension().and_then(|ext| ext.to_str()).is_some_and(|ext| {
             [
                 "step", "stp", "igs", "iges", "fcstd", "3dm", "3mf", "stl", "obj", "glb", "gltf", "usd", "usda", "usdc", "usdz", "dxf", "svg", "ply",
-                "xyz", "pts", "pcd", "asc", "e57",
+                "xyz", "pts", "pcd", "asc", "e57", "osd",
             ]
             .iter()
             .any(|import| ext.eq_ignore_ascii_case(import))

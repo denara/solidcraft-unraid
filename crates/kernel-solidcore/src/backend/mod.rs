@@ -39,6 +39,7 @@ mod sections;
 mod tessellate;
 mod threads;
 mod topology;
+mod tsplines;
 
 pub use query::QueryForm;
 

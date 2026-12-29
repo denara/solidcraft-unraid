@@ -190,8 +190,11 @@ async fn mcp(State(state): State<Arc<AppState>>, headers: HeaderMap, bytes: Byte
             {
                 tools.retain(|tool| {
                     let name = tool.get("name").and_then(Value::as_str);
-                    let unavailable =
-                        name.is_some_and(|name| matches!(name, "crash_reports" | "run_script") || crate::paths::is_desktop_assistant_tool(name));
+                    let unavailable = name.is_some_and(|name| {
+                        matches!(name, "crash_reports" | "run_script")
+                            || crate::paths::is_desktop_assistant_tool(name)
+                            || crate::paths::is_unavailable_conjure_tool(name)
+                    });
                     tool.get("plugin").is_none() && !unavailable
                 });
                 for definition in tools.iter_mut() {

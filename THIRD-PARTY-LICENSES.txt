@@ -30,7 +30,7 @@ android-properties 0.2.2  (MIT)
 android_system_properties 0.1.6  (MIT OR Apache-2.0)
 anyhow 1.0.104  (MIT OR Apache-2.0)
 arbitrary 1.5.0  (MIT OR Apache-2.0)
-arboard 3.6.1  (MIT OR Apache-2.0)
+arboard 3.7.0  (MIT OR Apache-2.0)
 argon2 0.5.3  (MIT OR Apache-2.0)
 arrayref 0.3.9  (BSD-2-Clause)
 arrayvec 0.7.8  (MIT OR Apache-2.0)
@@ -38,7 +38,7 @@ as-raw-xcb-connection 1.0.1  (MIT OR Apache-2.0)
 ash 0.38.0+1.3.281  (MIT OR Apache-2.0)
 async-broadcast 0.7.2  (MIT OR Apache-2.0)
 async-channel 2.5.0  (Apache-2.0 OR MIT)
-async-executor 1.14.0  (Apache-2.0 OR MIT)
+async-executor 1.14.1  (Apache-2.0 OR MIT)
 async-fs 2.2.0  (Apache-2.0 OR MIT)
 async-io 2.6.0  (Apache-2.0 OR MIT)
 async-lock 3.4.2  (Apache-2.0 OR MIT)
@@ -85,18 +85,19 @@ cad-geom 0.1.0  (Apache-2.0)
 cad-mesh 0.1.0  (Apache-2.0)
 cad-refusals 0.1.0  (Apache-2.0)
 cad-values 0.1.0  (Apache-2.0)
-cadmpeg-codec-freecad 0.7.3  (Apache-2.0)
-cadmpeg-codec-iges 0.7.3  (Apache-2.0)
-cadmpeg-codec-rhino 0.7.3  (Apache-2.0)
-cadmpeg-codec-step 0.7.3  (Apache-2.0)
-cadmpeg-codec-usd 0.7.3  (Apache-2.0)
-cadmpeg-container 0.7.3  (Apache-2.0)
-cadmpeg-core 0.7.3  (Apache-2.0)
-cadmpeg-derive 0.7.3  (Apache-2.0)
-cadmpeg-ir 0.7.3  (Apache-2.0)
-cadmpeg-measure 0.7.3  (Apache-2.0)
-cadmpeg-registry 0.7.3  (Apache-2.0)
-cadmpeg-tessellate 0.7.3  (Apache-2.0)
+cadmpeg-codec-creo 0.7.13  (Apache-2.0)
+cadmpeg-codec-freecad 0.7.13  (Apache-2.0)
+cadmpeg-codec-iges 0.7.13  (Apache-2.0)
+cadmpeg-codec-rhino 0.7.13  (Apache-2.0)
+cadmpeg-codec-step 0.7.13  (Apache-2.0)
+cadmpeg-codec-usd 0.7.13  (Apache-2.0)
+cadmpeg-container 0.7.13  (Apache-2.0)
+cadmpeg-core 0.7.13  (Apache-2.0)
+cadmpeg-derive 0.7.13  (Apache-2.0)
+cadmpeg-ir 0.7.13  (Apache-2.0)
+cadmpeg-measure 0.7.13  (Apache-2.0)
+cadmpeg-registry 0.7.13  (Apache-2.0)
+cadmpeg-tessellate 0.7.13  (Apache-2.0)
 calloop 0.13.0  (MIT)
 calloop 0.14.5  (MIT)
 calloop-wayland-source 0.3.0  (MIT)
@@ -117,7 +118,7 @@ ciborium 0.2.2  (Apache-2.0)
 ciborium-io 0.2.2  (Apache-2.0)
 ciborium-ll 0.2.2  (Apache-2.0)
 cipher 0.4.4  (MIT OR Apache-2.0)
-clipboard-win 5.4.1  (BSL-1.0)
+clipboard-win 5.5.0  (BSL-1.0)
 cmac 0.7.2  (MIT OR Apache-2.0)
 cobs 0.3.0  (MIT OR Apache-2.0)
 codespan-reporting 0.13.1  (Apache-2.0)
@@ -142,15 +143,15 @@ cow-utils 0.1.3  (MIT)
 cpp_demangle 0.5.1  (MIT OR Apache-2.0)
 cpufeatures 0.2.17  (MIT OR Apache-2.0)
 cpufeatures 0.3.1  (MIT OR Apache-2.0)
-cranelift-assembler-x64 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-bforest 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-bitset 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-codegen 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-codegen-shared 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-control 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-entity 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-frontend 0.135.11  (Apache-2.0 WITH LLVM-exception)
-cranelift-native 0.135.11  (Apache-2.0 WITH LLVM-exception)
+cranelift-assembler-x64 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-bforest 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-bitset 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-codegen 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-codegen-shared 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-control 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-entity 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-frontend 0.135.12  (Apache-2.0 WITH LLVM-exception)
+cranelift-native 0.135.12  (Apache-2.0 WITH LLVM-exception)
 crc24 0.1.6  (MIT/Apache-2.0)
 crc32fast 1.5.2  (MIT OR Apache-2.0)
 crossbeam-channel 0.5.17  (MIT OR Apache-2.0)
@@ -196,17 +197,17 @@ dsa 0.6.3  (Apache-2.0 OR MIT)
 dyn-clone 1.0.20  (MIT OR Apache-2.0)
 eax 0.5.0  (Apache-2.0 OR MIT)
 ecdsa 0.16.9  (Apache-2.0 OR MIT)
-ecolor 0.37.0  (MIT OR Apache-2.0)
+ecolor 0.38.1  (MIT OR Apache-2.0)
 ed25519 2.2.3  (Apache-2.0 OR MIT)
 ed25519-dalek 2.2.0  (BSD-3-Clause)
-eframe 0.37.0  (MIT OR Apache-2.0)
-egui 0.37.0  (MIT OR Apache-2.0)
-egui-wgpu 0.37.0  (MIT OR Apache-2.0)
-egui-winit 0.37.0  (MIT OR Apache-2.0)
-egui_glow 0.37.0  (MIT OR Apache-2.0)
+eframe 0.38.1  (MIT OR Apache-2.0)
+egui 0.38.1  (MIT OR Apache-2.0)
+egui-wgpu 0.38.1  (MIT OR Apache-2.0)
+egui-winit 0.38.1  (MIT OR Apache-2.0)
+egui_glow 0.38.1  (MIT OR Apache-2.0)
 either 1.19.0  (MIT OR Apache-2.0)
 elliptic-curve 0.13.8  (Apache-2.0 OR MIT)
-emath 0.37.0  (MIT OR Apache-2.0)
+emath 0.38.1  (MIT OR Apache-2.0)
 embedded-io 0.4.0  (MIT OR Apache-2.0)
 embedded-io 0.6.1  (MIT OR Apache-2.0)
 encoding_rs 0.8.42  ((Apache-2.0 OR MIT) AND BSD-3-Clause)
@@ -214,8 +215,8 @@ endi 1.1.1  (MIT)
 enumflags2 0.7.12  (MIT OR Apache-2.0)
 enumflags2_derive 0.7.12  (MIT OR Apache-2.0)
 enumn 0.1.14  (MIT OR Apache-2.0)
-epaint 0.37.0  (MIT OR Apache-2.0)
-epaint_default_fonts 0.37.0  ((MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0)
+epaint 0.38.1  (MIT OR Apache-2.0)
+epaint_default_fonts 0.38.1  ((MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0)
 equivalent 1.0.2  (Apache-2.0 OR MIT)
 errno 0.3.14  (MIT OR Apache-2.0)
 error-code 3.4.0  (BSL-1.0)
@@ -225,7 +226,8 @@ event-listener-strategy 0.5.4  (Apache-2.0 OR MIT)
 fastrand 2.5.0  (Apache-2.0 OR MIT)
 fax 0.2.7  (MIT)
 fdeflate 0.3.7  (MIT OR Apache-2.0)
-fearless_simd 0.4.1  (Apache-2.0 OR MIT)
+fearless_simd 1.3.0  (Apache-2.0 OR MIT)
+fearless_simd_macros 0.1.0  (Apache-2.0 OR MIT)
 ff 0.13.1  (MIT/Apache-2.0)
 fiat-crypto 0.2.9  (MIT OR Apache-2.0 OR BSD-1-Clause)
 fixedbitset 0.5.7  (MIT OR Apache-2.0)
@@ -234,7 +236,7 @@ float-cmp 0.9.0  (MIT)
 fnv 1.0.7  (Apache-2.0 / MIT)
 foldhash 0.1.5  (Zlib)
 foldhash 0.2.0  (Zlib)
-font-types 0.12.6  (MIT OR Apache-2.0)
+font-types 0.12.7  (MIT OR Apache-2.0)
 fontdb 0.24.0  (MIT)
 foreign-types 0.5.0  (MIT/Apache-2.0)
 foreign-types-macros 0.2.4  (MIT/Apache-2.0)
@@ -262,7 +264,7 @@ ghash 0.5.1  (Apache-2.0 OR MIT)
 gif 0.14.2  (MIT OR Apache-2.0)
 gimli 0.33.0  (MIT OR Apache-2.0)
 gimli 0.34.0  (MIT OR Apache-2.0)
-glifo 0.3.0  (Apache-2.0 OR MIT)
+glifo 0.5.0  (Apache-2.0 OR MIT)
 glow 0.17.0  (MIT OR Apache-2.0 OR Zlib)
 gltf 1.4.1  (MIT OR Apache-2.0)
 gltf-derive 1.4.1  (MIT OR Apache-2.0)
@@ -277,6 +279,7 @@ group 0.13.0  (MIT/Apache-2.0)
 guillotiere 0.7.0  (MIT/Apache-2.0)
 half 2.7.1  (MIT OR Apache-2.0)
 harfrust 0.12.0  (MIT)
+harfrust 0.15.0  (MIT)
 hashbrown 0.15.5  (MIT OR Apache-2.0)
 hashbrown 0.16.1  (MIT OR Apache-2.0)
 hashbrown 0.17.1  (MIT OR Apache-2.0)
@@ -339,8 +342,6 @@ keyboard-types 0.8.3  (MIT OR Apache-2.0)
 keyring 3.6.3  (MIT OR Apache-2.0)
 khronos-egl 6.0.0  (MIT/Apache-2.0)
 kurbo 0.13.1  (Apache-2.0 OR MIT)
-lazy-regex 3.6.2  (MIT)
-lazy-regex-proc_macros 3.6.2  (MIT)
 lazy_static 1.5.1  (MIT OR Apache-2.0)
 leb128fmt 0.1.0  (MIT OR Apache-2.0)
 libc 0.2.190  (MIT OR Apache-2.0)
@@ -354,7 +355,7 @@ linux-raw-sys 0.4.15  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 litemap 0.8.3  (Unicode-3.0)
 litrs 1.0.0  (MIT OR Apache-2.0)
 lock_api 0.4.14  (MIT OR Apache-2.0)
-log 0.4.34  (MIT OR Apache-2.0)
+log 0.4.35  (MIT OR Apache-2.0)
 mach2 0.6.0  (BSD-2-Clause OR MIT OR Apache-2.0)
 matchit 0.8.4  (MIT AND BSD-3-Clause)
 maybe-owned 0.3.4  (MIT OR Apache-2.0)
@@ -466,7 +467,7 @@ phf_shared 0.14.0  (MIT)
 pico-args 0.5.0  (MIT)
 pin-project 1.1.13  (Apache-2.0 OR MIT)
 pin-project-internal 1.1.13  (Apache-2.0 OR MIT)
-pin-project-lite 0.2.17  (Apache-2.0 OR MIT)
+pin-project-lite 0.2.19  (Apache-2.0 OR MIT)
 piper 0.2.5  (MIT OR Apache-2.0)
 pkcs1 0.7.5  (Apache-2.0 OR MIT)
 pkcs8 0.10.2  (Apache-2.0 OR MIT)
@@ -487,8 +488,8 @@ primeorder 0.13.6  (Apache-2.0 OR MIT)
 proc-macro-crate 3.5.0  (MIT OR Apache-2.0)
 proc-macro2 1.0.107  (MIT OR Apache-2.0)
 profiling 1.0.18  (MIT OR Apache-2.0)
-pulley-interpreter 48.0.11  (Apache-2.0 WITH LLVM-exception)
-pulley-macros 48.0.11  (Apache-2.0 WITH LLVM-exception)
+pulley-interpreter 48.0.12  (Apache-2.0 WITH LLVM-exception)
+pulley-macros 48.0.12  (Apache-2.0 WITH LLVM-exception)
 pxfm 0.1.30  (BSD-3-Clause OR Apache-2.0)
 quick-error 2.0.1  (MIT/Apache-2.0)
 quick-xml 0.41.0  (MIT)
@@ -506,6 +507,7 @@ raw-window-metal 1.1.0  (MIT OR Apache-2.0)
 rayon 1.12.0  (MIT OR Apache-2.0)
 rayon-core 1.13.0  (MIT OR Apache-2.0)
 read-fonts 0.41.0  (MIT OR Apache-2.0)
+read-fonts 0.46.0  (MIT OR Apache-2.0)
 recvmsg 1.0.0  (0BSD)
 redox_syscall 0.4.1  (MIT)
 redox_syscall 0.5.18  (MIT)
@@ -529,7 +531,7 @@ rhai_codegen 3.3.0  (MIT OR Apache-2.0)
 ring 0.17.14  (Apache-2.0 AND ISC)
 ripemd 0.1.3  (MIT OR Apache-2.0)
 robust 1.2.0  (MIT OR Apache-2.0)
-ron 0.12.2  (MIT OR Apache-2.0)
+ron 0.12.3  (MIT OR Apache-2.0)
 roxmltree 0.21.1  (MIT OR Apache-2.0)
 rquickjs 0.15.0  (MIT)
 rquickjs-core 0.15.0  (MIT)
@@ -590,7 +592,7 @@ simd_cesu8 1.2.0  (Apache-2.0 OR MIT)
 simdutf8 0.1.5  (MIT OR Apache-2.0)
 simplecss 0.2.2  (Apache-2.0 OR MIT)
 siphasher 1.0.4  (MIT OR Apache-2.0)
-skrifa 0.44.0  (MIT OR Apache-2.0)
+skrifa 0.49.0  (MIT OR Apache-2.0)
 slab 0.4.12  (MIT)
 slotmap 1.1.1  (Zlib)
 smallvec 1.16.2  (MIT OR Apache-2.0)
@@ -638,8 +640,6 @@ static_aabb2d_index 2.1.0  (MIT OR Apache-2.0)
 static_assertions 1.1.0  (MIT OR Apache-2.0)
 strict-num 0.1.1  (MIT)
 strsim 0.11.1  (MIT)
-strum 0.27.2  (MIT)
-strum_macros 0.27.2  (MIT)
 subtle 2.6.1  (BSD-3-Clause)
 svgtypes 0.16.2  (Apache-2.0 OR MIT)
 syn 2.0.119  (MIT OR Apache-2.0)
@@ -665,7 +665,7 @@ tiny-skia 0.12.0  (BSD-3-Clause)
 tiny-skia-path 0.12.0  (BSD-3-Clause)
 tinystr 0.8.5  (Unicode-3.0)
 tinyvec 1.13.3  (Zlib OR Apache-2.0 OR MIT)
-tokio 1.53.2  (MIT)
+tokio 1.54.1  (MIT)
 tokio-macros 2.7.2  (MIT)
 tokio-util 0.7.20  (MIT)
 toml 0.9.12+spec-1.1.0  (MIT OR Apache-2.0)
@@ -712,8 +712,8 @@ usvg 0.50.0  (Apache-2.0 OR MIT)
 utf8-zero 0.8.1  (MIT OR Apache-2.0)
 utf8_iter 1.0.4  (Apache-2.0 OR MIT)
 uuid 1.27.0  (Apache-2.0 OR MIT)
-vello_common 0.2.0  (Apache-2.0 OR MIT)
-vello_cpu 0.2.0  (Apache-2.0 OR MIT)
+vello_common 0.4.0  (Apache-2.0 OR MIT)
+vello_cpu 0.4.0  (Apache-2.0 OR MIT)
 wasi 0.11.1+wasi-snapshot-preview1  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasip2 1.0.4+wasi-0.2.12  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasm-bindgen 0.2.129  (MIT OR Apache-2.0)
@@ -725,20 +725,20 @@ wasm-encoder 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasm-metadata 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasmparser 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
 wasmprinter 0.254.2  (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
-wasmtime 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-environ 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-cache 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-component-macro 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-component-util 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-core 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-cranelift 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-fiber 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-jit-debug 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-jit-icache-coherence 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-unwinder 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-versioned-export-macros 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-winch 48.0.11  (Apache-2.0 WITH LLVM-exception)
-wasmtime-internal-wit-bindgen 48.0.11  (Apache-2.0 WITH LLVM-exception)
+wasmtime 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-environ 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-cache 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-component-macro 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-component-util 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-core 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-cranelift 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-fiber 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-jit-debug 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-jit-icache-coherence 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-unwinder 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-versioned-export-macros 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-winch 48.0.12  (Apache-2.0 WITH LLVM-exception)
+wasmtime-internal-wit-bindgen 48.0.12  (Apache-2.0 WITH LLVM-exception)
 wayland-backend 0.3.17  (MIT)
 wayland-client 0.31.15  (MIT)
 wayland-csd-frame 0.3.0  (MIT)
@@ -769,7 +769,7 @@ winapi 0.3.9  (MIT/Apache-2.0)
 winapi-i686-pc-windows-gnu 0.4.0  (MIT/Apache-2.0)
 winapi-util 0.1.11  (Unlicense OR MIT)
 winapi-x86_64-pc-windows-gnu 0.4.0  (MIT/Apache-2.0)
-winch-codegen 48.0.11  (Apache-2.0 WITH LLVM-exception)
+winch-codegen 48.0.12  (Apache-2.0 WITH LLVM-exception)
 windows 0.62.2  (MIT OR Apache-2.0)
 windows-collections 0.3.2  (MIT OR Apache-2.0)
 windows-core 0.62.2  (MIT OR Apache-2.0)
@@ -893,7 +893,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 addr2line 0.26.1, addr2line 0.27.1, ahash 0.8.12, ambient-authority 0.0.2, arbitrary 1.5.0, arrayvec
-0.7.8, async-channel 2.5.0, async-executor 1.14.0, async-fs 2.2.0, async-io 2.6.0, async-lock 3.4.2,
+0.7.8, async-channel 2.5.0, async-executor 1.14.1, async-fs 2.2.0, async-io 2.6.0, async-lock 3.4.2,
 async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, atomic-waker
 1.1.2, backtrace 0.3.77, base64 0.22.1, base64 0.23.1, bitflags 1.3.2, bitflags 2.13.2, blocking
 1.7.0, bumpalo 3.20.3, cap-primitives 4.0.3, cap-std 4.0.3, cfg-if 1.0.5, cgl 0.3.2,
@@ -910,13 +910,13 @@ hashbrown 0.16.1, hashbrown 0.17.1, heck 0.5.0, hermit-abi 0.5.3, httparse 1.10.
 idna 1.1.0, idna_adapter 1.2.2, indexmap 2.14.2, io-extras 0.19.0, io-lifetimes 2.0.4, io-lifetimes
 3.0.1, itertools 0.14.0, itertools 0.15.0, js-sys 0.3.106, keyboard-types 0.8.3, khronos-egl 6.0.0,
 lazy_static 1.5.1, leb128fmt 0.1.0, linux-raw-sys 0.12.1, linux-raw-sys 0.4.15, lock_api 0.4.14, log
-0.4.34, mime 0.3.18, muda 0.21.2, num 0.4.3, num-bigint 0.4.8, num-bigint 0.5.1, num-bigint-dig
+0.4.35, mime 0.3.18, muda 0.21.2, num 0.4.3, num-bigint 0.4.8, num-bigint 0.5.1, num-bigint-dig
 0.8.6, num-complex 0.4.6, num-integer 0.1.47, num-iter 0.1.46, num-rational 0.4.2, num-traits
 0.2.19, object 0.39.1, object 0.40.0, once_cell 1.21.4, openssl-probe 0.2.1, ordered-stream 0.2.0,
 parking 2.2.1, parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, petgraph 0.8.3,
 pgp 0.21.1, piper 0.2.5, plain 0.2.3, png 0.18.1, polling 3.11.0, pollster 0.4.0, pollster 1.0.1,
 postcard 1.1.3, rayon 1.12.0, rayon-core 1.13.0, regex 1.13.1, regex-automata 0.4.18, regex-syntax
-0.8.11, relative-path 2.1.0, renderdoc-sys 1.1.0, robust 1.2.0, ron 0.12.2, roxmltree 0.21.1, rsa
+0.8.11, relative-path 2.1.0, renderdoc-sys 1.1.0, robust 1.2.0, ron 0.12.3, roxmltree 0.21.1, rsa
 0.9.10, rustc-demangle 0.1.28, rustc-hash 1.1.0, rustix 0.38.44, rustix 1.1.6, rustix-linux-procfs
 0.1.1, rustls 0.23.46, rustls-native-certs 0.8.5, scoped-tls 1.0.1, scopeguard 1.2.0, secret-service
 4.0.0, security-framework 2.11.1, security-framework 3.7.0, security-framework-sys 2.17.0,
@@ -1152,7 +1152,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ================================================================================
 adler2 2.0.1, allocator-api2 0.2.21, ambient-authority 0.0.2, anyhow 1.0.104, async-channel 2.5.0,
-async-executor 1.14.0, async-fs 2.2.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0,
+async-executor 1.14.1, async-fs 2.2.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0,
 async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atomic-waker
 1.1.2, blocking 1.7.0, cap-primitives 4.0.3, cap-std 4.0.3, concurrent-queue 2.5.0,
 curve25519-dalek-derive 0.1.1, displaydoc 0.2.7, dyn-clone 1.0.20, endi 1.1.1, enumn 0.1.14,
@@ -1161,7 +1161,7 @@ futures-lite 2.6.1, glow 0.17.0, group 0.13.0, hermit-abi 0.5.3, io-extras 0.19.
 2.0.4, io-lifetimes 3.0.1, itoa 1.0.18, khronos-egl 6.0.0, lazy_static 1.5.1, leb128fmt 0.1.0,
 linux-raw-sys 0.12.1, linux-raw-sys 0.4.15, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4,
 ordered-stream 0.2.0, oxc_index 5.0.1, parking 2.2.1, pgp 0.21.1, pin-project 1.1.13,
-pin-project-internal 1.1.13, pin-project-lite 0.2.17, piper 0.2.5, polling 3.11.0, portable-atomic
+pin-project-internal 1.1.13, pin-project-lite 0.2.19, piper 0.2.5, polling 3.11.0, portable-atomic
 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47,
 ref-cast 1.0.27, ref-cast-impl 1.0.27, replace_with 0.1.8, rhai 1.27.0, rsa 0.9.10, rustc-hash
 1.1.0, rustc-hash 2.1.3, rustix 0.38.44, rustix 1.1.6, rustix-linux-procfs 0.1.1, rustversion
@@ -1841,7 +1841,7 @@ You may use this code under the terms of either license.
 
 ================================================================================
 allocator-api2 0.2.21, anyhow 1.0.104, async-trait 0.1.92, dyn-clone 1.0.20, enumn 0.1.14, glifo
-0.3.0, itoa 1.0.18, libc 0.2.190, litrs 1.0.0, mach2 0.6.0, num_enum 0.7.6, num_enum_derive 0.7.6,
+0.5.0, itoa 1.0.18, libc 0.2.190, litrs 1.0.0, mach2 0.6.0, num_enum 0.7.6, num_enum_derive 0.7.6,
 pdf-writer 0.15.0, proc-macro2 1.0.107, quote 1.0.47, ref-cast 1.0.27, ref-cast-impl 1.0.27,
 rustc-hash 2.1.3, rustversion 1.0.23, ryu 1.0.23, semver 1.0.28, seq-macro 0.3.6, serde 1.0.230,
 serde_bytes 0.11.19, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.30.0,
@@ -2062,16 +2062,16 @@ is licensed under:
 at your option.
 
 ================================================================================
-ambient-authority 0.0.2, cap-primitives 4.0.3, cap-std 4.0.3, cranelift-bforest 0.135.11,
-cranelift-codegen 0.135.11, cranelift-codegen-shared 0.135.11, cranelift-control 0.135.11,
-cranelift-entity 0.135.11, cranelift-frontend 0.135.11, cranelift-native 0.135.11, fs-set-times
+ambient-authority 0.0.2, cap-primitives 4.0.3, cap-std 4.0.3, cranelift-bforest 0.135.12,
+cranelift-codegen 0.135.12, cranelift-codegen-shared 0.135.12, cranelift-control 0.135.12,
+cranelift-entity 0.135.12, cranelift-frontend 0.135.12, cranelift-native 0.135.12, fs-set-times
 0.20.3, io-extras 0.19.0, io-lifetimes 2.0.4, io-lifetimes 3.0.1, linux-raw-sys 0.12.1,
 linux-raw-sys 0.4.15, regalloc2 0.15.2, rustix 0.38.44, rustix 1.1.6, rustix-linux-procfs 0.1.1,
 target-lexicon 0.13.5, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-encoder
-0.254.2, wasm-metadata 0.254.2, wasmparser 0.254.2, wasmprinter 0.254.2, wasmtime 48.0.11,
-wasmtime-environ 48.0.11, wasmtime-internal-cache 48.0.11, wasmtime-internal-cranelift 48.0.11,
-wasmtime-internal-fiber 48.0.11, wasmtime-internal-unwinder 48.0.11, wasmtime-internal-winch
-48.0.11, winch-codegen 48.0.11, winx 0.36.4, wit-bindgen 0.57.1, wit-component 0.254.2, wit-parser
+0.254.2, wasm-metadata 0.254.2, wasmparser 0.254.2, wasmprinter 0.254.2, wasmtime 48.0.12,
+wasmtime-environ 48.0.12, wasmtime-internal-cache 48.0.12, wasmtime-internal-cranelift 48.0.12,
+wasmtime-internal-fiber 48.0.12, wasmtime-internal-unwinder 48.0.12, wasmtime-internal-winch
+48.0.12, winch-codegen 48.0.12, winx 0.36.4, wit-bindgen 0.57.1, wit-component 0.254.2, wit-parser
 0.254.2
 ================================================================================
 
@@ -2324,15 +2324,15 @@ All other code is dual-licensed under either
 at your option.
 
 ================================================================================
-android-activity 0.6.1, arboard 3.6.1, color 0.3.3, fdeflate 0.3.7, fearless_simd 0.4.1,
-gerber-types 0.7.0, gerber_parser 0.5.0, half 2.7.1, image 0.25.10, image-webp 0.2.4,
-linebender_resource_handle 0.1.1, miniz_oxide 0.8.9, miniz_oxide 0.9.1, naga 30.0.2, naga-types
-30.0.2, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.17, portable-atomic
-1.15.0, portable-atomic-util 0.2.8, range-alloc 0.1.5, raw-window-handle 0.6.2, resvg 0.50.0, rhai
-1.27.0, simdutf8 0.1.5, sync_wrapper 1.0.3, usvg 0.50.0, vello_common 0.2.0, vello_cpu 0.2.0, wgpu
-30.0.2, wgpu-core 30.0.2, wgpu-core-deps-apple 30.0.2, wgpu-core-deps-emscripten 30.0.2,
-wgpu-core-deps-wasm 30.0.2, wgpu-core-deps-windows-linux-android 30.0.2, wgpu-hal 30.0.2,
-wgpu-naga-bridge 30.0.2, wgpu-types 30.0.2, widestring 1.2.1
+android-activity 0.6.1, arboard 3.7.0, color 0.3.3, fdeflate 0.3.7, fearless_simd 1.3.0,
+fearless_simd_macros 0.1.0, gerber-types 0.7.0, gerber_parser 0.5.0, half 2.7.1, image 0.25.10,
+image-webp 0.2.4, linebender_resource_handle 0.1.1, miniz_oxide 0.8.9, miniz_oxide 0.9.1, naga
+30.0.2, naga-types 30.0.2, pin-project 1.1.13, pin-project-internal 1.1.13, pin-project-lite 0.2.19,
+portable-atomic 1.15.0, portable-atomic-util 0.2.8, range-alloc 0.1.5, raw-window-handle 0.6.2,
+resvg 0.50.0, rhai 1.27.0, simdutf8 0.1.5, sync_wrapper 1.0.3, usvg 0.50.0, vello_common 0.4.0,
+vello_cpu 0.4.0, wgpu 30.0.2, wgpu-core 30.0.2, wgpu-core-deps-apple 30.0.2,
+wgpu-core-deps-emscripten 30.0.2, wgpu-core-deps-wasm 30.0.2, wgpu-core-deps-windows-linux-android
+30.0.2, wgpu-hal 30.0.2, wgpu-naga-bridge 30.0.2, wgpu-types 30.0.2, widestring 1.2.1
 ================================================================================
 
 Apache License
@@ -2639,7 +2639,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-arboard 3.6.1
+arboard 3.7.0
 ================================================================================
 
 MIT License
@@ -3871,7 +3871,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-bitflags 1.3.2, bitflags 2.13.2, log 0.4.34, num 0.4.3, num-bigint 0.4.8, num-bigint 0.5.1,
+bitflags 1.3.2, bitflags 2.13.2, log 0.4.35, num 0.4.3, num-bigint 0.4.8, num-bigint 0.5.1,
 num-bigint-dig 0.8.6, num-complex 0.4.6, num-integer 0.1.47, num-iter 0.1.46, num-rational 0.4.2,
 num-traits 0.2.19, regex 1.13.1, regex-automata 0.4.18, regex-syntax 0.8.11, relative-path 2.1.0
 ================================================================================
@@ -8668,10 +8668,40 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-fearless_simd 0.4.1, kurbo 0.13.1, peniko 0.6.1, polycool 0.4.0
+fearless_simd 1.3.0, kurbo 0.13.1, peniko 0.6.1, polycool 0.4.0
 ================================================================================
 
 Copyright (c) 2018 Raph Levien
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+================================================================================
+fearless_simd_macros 0.1.0
+================================================================================
+
+Copyright (c) 2026 The Fearless SIMD authors
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -8948,7 +8978,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ================================================================================
-font-types 0.12.6, read-fonts 0.41.0, skrifa 0.44.0
+font-types 0.12.7, read-fonts 0.41.0, read-fonts 0.46.0, skrifa 0.49.0
 ================================================================================
 
 Apache License
@@ -9020,7 +9050,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ================================================================================
-font-types 0.12.6, read-fonts 0.41.0, skrifa 0.44.0
+font-types 0.12.7, read-fonts 0.41.0, read-fonts 0.46.0, skrifa 0.49.0
 ================================================================================
 
 Copyright (c) 2019 Fontations Developers
@@ -9835,7 +9865,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-glifo 0.3.0
+glifo 0.5.0
 ================================================================================
 
 Copyright 2025 the Vello Authors
@@ -10454,7 +10484,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-harfrust 0.12.0
+harfrust 0.12.0, harfrust 0.15.0
 ================================================================================
 
 The MIT License (MIT)
@@ -12443,32 +12473,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-================================================================================
-lazy-regex 3.6.2
-================================================================================
-
-MIT License
-
-Copyright (c) 2018 Canop
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ================================================================================
 libc 0.2.190
@@ -16635,7 +16639,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-ron 0.12.2
+ron 0.12.3
 ================================================================================
 
 Copyright (c) 2017 RON developers
@@ -19267,32 +19271,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-strum 0.27.2, strum_macros 0.27.2
-================================================================================
-
-MIT License
-
-Copyright (c) 2019 Peter Glotfelty
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-================================================================================
 subtle 2.6.1
 ================================================================================
 
@@ -19694,7 +19672,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-tokio 1.53.2, tokio-util 0.7.20
+tokio 1.54.1, tokio-util 0.7.20
 ================================================================================
 
 MIT License
@@ -21001,7 +20979,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-vello_common 0.2.0, vello_cpu 0.2.0
+vello_common 0.4.0, vello_cpu 0.4.0
 ================================================================================
 
 Copyright 2020 the Vello Authors
@@ -23109,39 +23087,39 @@ cad-geom 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 cad-mesh 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 cad-refusals 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 cad-values 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
-cadmpeg-codec-freecad 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-codec-iges 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-codec-rhino 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-codec-step 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-codec-usd 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-container 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-core 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-derive 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-ir 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-measure 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-registry 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
-cadmpeg-tessellate 0.7.3: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-creo 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-freecad 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-iges 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-rhino 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-step 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-codec-usd 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-container 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-core 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-derive 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-ir 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-measure 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-registry 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
+cadmpeg-tessellate 0.7.13: Apache-2.0 (https://github.com/cadmpeg/cadmpeg)
 cavalier_contours 0.9.0: MIT OR Apache-2.0 (https://github.com/jbuckmccready/cavalier_contours)
-clipboard-win 5.4.1: BSL-1.0 (https://github.com/DoumanAsh/clipboard-win)
-cranelift-assembler-x64 0.135.11: Apache-2.0 WITH LLVM-exception
-cranelift-bitset 0.135.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+clipboard-win 5.5.0: BSL-1.0 (https://github.com/DoumanAsh/clipboard-win)
+cranelift-assembler-x64 0.135.12: Apache-2.0 WITH LLVM-exception
+cranelift-bitset 0.135.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
 crc24 0.1.6: MIT/Apache-2.0 (https://github.com/sellibitze/crc24-rs.git)
 cx448 0.1.1: BSD-3-Clause (https://github.com/dignifiedquire/cx448)
 dispatch 0.2.0: MIT (http://github.com/SSheldon/rust-dispatch)
 dispatch2 0.3.1: Zlib OR Apache-2.0 OR MIT (https://github.com/madsmtm/objc2)
-ecolor 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui)
-eframe 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/eframe)
-egui 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui)
-egui-wgpu 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui-wgpu)
-egui-winit 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui-winit)
-egui_glow 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui_glow)
-emath 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/emath)
-epaint 0.37.0: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/epaint)
-epaint_default_fonts 0.37.0: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 (https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts)
+ecolor 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui)
+eframe 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/eframe)
+egui 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui)
+egui-wgpu 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui-wgpu)
+egui-winit 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui-winit)
+egui_glow 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/egui_glow)
+emath 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/emath)
+epaint 0.38.1: MIT OR Apache-2.0 (https://github.com/emilk/egui/tree/main/crates/epaint)
+epaint_default_fonts 0.38.1: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 (https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts)
 jni 0.22.4: MIT OR Apache-2.0 (https://github.com/jni-rs/jni-rs)
 jni-macros 0.22.4: MIT OR Apache-2.0 (https://github.com/jni-rs/jni-rs)
 jni-sys-macros 0.4.1: MIT OR Apache-2.0 (https://github.com/jni-rs/jni-sys)
-lazy-regex-proc_macros 3.6.2: MIT (https://github.com/Canop/lazy-regex/tree/main/src/proc_macros)
 ndk 0.9.0: MIT OR Apache-2.0 (https://github.com/rust-mobile/ndk)
 ndk-context 0.1.1: MIT OR Apache-2.0 (https://github.com/rust-windowing/android-ndk-rs)
 ndk-sys 0.6.0+11769913: MIT OR Apache-2.0 (https://github.com/rust-mobile/ndk)
@@ -23186,8 +23164,8 @@ oxc_span 0.161.0: MIT (https://github.com/oxc-project/oxc)
 oxc_str 0.161.0: MIT (https://github.com/oxc-project/oxc)
 oxc_syntax 0.161.0: MIT (https://github.com/oxc-project/oxc)
 profiling 1.0.18: MIT OR Apache-2.0 (https://github.com/aclysma/profiling)
-pulley-interpreter 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
-pulley-macros 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
+pulley-interpreter 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
+pulley-macros 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
 r-efi 5.3.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later (https://github.com/r-efi/r-efi)
 r-efi 6.0.0: MIT OR Apache-2.0 OR LGPL-2.1-or-later (https://github.com/r-efi/r-efi)
 rhai_codegen 3.3.0: MIT OR Apache-2.0 (https://github.com/rhaiscript/rhai)
@@ -23218,13 +23196,13 @@ solidcore-tess 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 solidcore-threads 1.0.1: Apache-2.0
 solidcore-weld-values 0.1.0: Apache-2.0 (https://github.com/tangency-labs/solidcore)
 spirv 0.4.0+sdk-1.4.341.0: Apache-2.0 (https://github.com/gfx-rs/rspirv)
-wasmtime-internal-component-macro 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-component-util 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-core 48.0.11: Apache-2.0 WITH LLVM-exception
-wasmtime-internal-jit-debug 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-jit-icache-coherence 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-versioned-export-macros 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
-wasmtime-internal-wit-bindgen 48.0.11: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-component-macro 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-component-util 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-core 48.0.12: Apache-2.0 WITH LLVM-exception
+wasmtime-internal-jit-debug 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-jit-icache-coherence 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-versioned-export-macros 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
+wasmtime-internal-wit-bindgen 48.0.12: Apache-2.0 WITH LLVM-exception (https://github.com/bytecodealliance/wasmtime)
 winapi-i686-pc-windows-gnu 0.4.0: MIT/Apache-2.0 (https://github.com/retep998/winapi-rs)
 winapi-x86_64-pc-windows-gnu 0.4.0: MIT/Apache-2.0 (https://github.com/retep998/winapi-rs)
 
