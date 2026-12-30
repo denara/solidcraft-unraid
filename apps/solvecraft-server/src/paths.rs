@@ -56,6 +56,17 @@ fn file_operand(root: &Path, value: &mut Value, key: &str) -> Result<(), String>
     Ok(())
 }
 
+/// A file-backed frame profile can also be supplied when redefining a member.
+pub(crate) fn frame_profile_operand(command: &str, params: &Value) -> Option<&'static str> {
+    match command {
+        "frame.member" => Some("/profile_file"),
+        "timeline.redefine" if params.get("command").and_then(Value::as_str).is_some_and(|id| id.trim().eq_ignore_ascii_case("frame.member")) => {
+            Some("/params/profile_file")
+        }
+        _ => None,
+    }
+}
+
 /// Renderer inputs may nest file sources in environments, textures and typed jobs.
 fn render_file_fields(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> {
     if depth > 32 {
@@ -395,6 +406,7 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
             let template = matches!(object.get("command").and_then(Value::as_str), Some("drawing.create" | "drawing.template.apply"));
             let render = object.get("command").and_then(Value::as_str).is_some_and(|id| id.starts_with("render."));
             let profile = object.get("command").and_then(Value::as_str) == Some("diagnostics.profile");
+            let frame_profile = command.zip(object.get("params")).and_then(|(id, params)| frame_profile_operand(id, params));
             if !geometry
                 && object.get("command").is_some()
                 && let Some(params) = object.get_mut("params")
@@ -405,6 +417,9 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     file_fields(root, params)?;
                     if let Some(key) = file_key {
                         file_operand(root, params, key)?;
+                    }
+                    if let Some(source) = frame_profile.and_then(|pointer| params.pointer_mut(pointer)) {
+                        file_operand(root, source, "path")?;
                     }
                     if picture {
                         file_operand(root, params, "overlay")?;
@@ -449,6 +464,29 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn frame_profile_sources_use_project_relative_paths() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let expected = root.join("profiles/section.dxf");
+        let mut inspect = json!({"command":"frame.profile_file.inspect","params":{"path":"profiles/section.dxf"}});
+        prepare_tool(&root, "execute", &mut inspect).unwrap();
+        assert_eq!(inspect["params"]["path"], expected.to_string_lossy().as_ref());
+
+        let mut member = json!({"id":"frame.member","params":{"profile_file":{"path":"profiles/section.dxf","format":"dxf"}}});
+        prepare_tool(&root, "call_command", &mut member).unwrap();
+        assert_eq!(member["params"]["profile_file"]["path"], expected.to_string_lossy().as_ref());
+        assert_eq!(member["params"]["profile_file"]["format"], "dxf");
+
+        let mut redefine = json!({"commands":[{"id":"timeline.redefine","params":{
+            "command":" Frame.Member ", "params":{"profile_file":{"path":"profiles/section.dxf"}}
+        }}]});
+        prepare_tool(&root, "batch", &mut redefine).unwrap();
+        let source = &mut redefine["commands"][0]["params"]["params"]["profile_file"];
+        assert_eq!(source["path"], expected.to_string_lossy().as_ref());
+        source["path"] = json!("../section.dxf");
+        assert!(prepare_tool(&root, "batch", &mut redefine).is_err());
+    }
 
     #[test]
     fn picture_references_are_confined_for_direct_execute_and_batch_calls() {

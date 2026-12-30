@@ -100,6 +100,14 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
         {
             return Err("desktop/cloud slicer delivery is not supported through the network gateway; export a project-relative mesh instead".into());
         }
+        let frame_source = if id == "frame.profile_file.inspect" {
+            Some(args)
+        } else {
+            crate::paths::frame_profile_operand(id, args).and_then(|pointer| args.pointer(pointer))
+        };
+        if frame_source.and_then(|source| source.get("path")).is_some_and(Value::is_string) {
+            out.push(FileOperation::ReadSources);
+        }
         match id {
             "file.new" => *current = None,
             "component.insert_design" | "component.relink" | "component.update_links" | "component.replace_with_link" | "component.links" => {
@@ -364,6 +372,25 @@ pub fn check_revisions(root: &Path, status: &ModelStatus, ops: &[FileOperation],
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frame_profile_sources_take_a_read_lease_only_for_files() {
+        let root = std::env::temp_dir();
+        let inspect = json!({"command":"frame.profile_file.inspect","params":{"path":"profile.dxf"}});
+        let member = json!({"command":"frame.member","params":{"profile_file":{"path":"profile.dxf"}}});
+        let redefine = json!({"command":"timeline.redefine","params":{
+            "command":" Frame.Member ", "params":{"profile_file":{"path":"profile.dxf"}}
+        }});
+        for step in [inspect, member, redefine] {
+            let request = batch(json!([step]));
+            assert_eq!(operations(&root, &request, Some("assembly.sc")).unwrap(), vec![FileOperation::ReadSources]);
+        }
+        let inline = batch(json!([
+            {"command":"frame.profile_file.inspect","params":{"text":"DXF contents"}},
+            {"command":"frame.member","params":{"profile_file":{"text":"DXF contents"}}}
+        ]));
+        assert!(operations(&root, &inline, None).unwrap().is_empty());
+    }
 
     #[test]
     fn package_preflights_output_and_keeps_the_open_design() {
