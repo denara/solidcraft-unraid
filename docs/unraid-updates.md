@@ -1,5 +1,47 @@
 # Validated container updates
 
+## 2026-12-30 fixed SolidCraft v0.77.0 release
+
+The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.77.0)
+was fixed at 9f5429a56d39794717010ffa9141cbd9dfb0bf26, after 3aa20ac35a1bfc89460ce4aa8a596d3f2159d798.
+Fork main was already an ancestor of codex/unraid-mcp-web.
+
+The HTTP gateway confines file-backed frame profiles to the selected project
+and acquires a shared file lease for inspection, creation and redefinition.
+Inline profiles keep working. Existing explicit export paths remain protected
+by their file revisions. The Unraid Linux build keeps symbol and unwind tables
+while omitting DWARF. The deployed executables matched the inspected files.
+
+The [exact upstream Docker workflow](https://github.com/tangency-labs/solidcraft/actions/runs/52525884019) passed. The release
+workflow also passed Linux x86_64 and Web (wasm). Local validation covered 49
+focused gateway tests, kernel stub compilation, Clippy, licenses, and native
+and drawing format folding. The local browser CAD build used a verified 24 GiB
+container limit. Other local build stages kept their 12 GiB limits.
+The isolated candidate passed authenticated MCP, independent sessions, Workspace
+file revisions, uploads, delete/ZIP, observer, login and restart checks. The MCP
+SDK reopened public designs and saved drawing fixtures from formats 79 through
+105 in format 107 while preserving the original files and embedded PNGs.
+Chromium verified all six Workspace languages before and after sign-in, fallback,
+remembered selection, keyboard controls, offline CAD and the separate CAD window.
+Repeated handoffs from one public Workspace design opened separate browser copies.
+The root CAD service worker passes /workspace and its subpaths through to the
+server. Chromium verified authenticated Workspace API access and sign-in while
+the worker controlled the origin, and verified offline CAD startup and updates.
+
+Source ed8548bc4a515c99bccef7b79ad4537bfc3da22c passed the [container workflow](https://github.com/denara/solidcraft-unraid/actions/runs/52736859121).
+Anonymous pulls of the source tag and latest matched at sha256:669bdd7ed64463dba962d5256a8225da86c13f3754642b34f8bf61a3657d4345.
+The complete compressed linux/amd64 image layers total
+371792068 bytes, compared with
+369378251 bytes for v0.76.0.
+Transfer archive solidcraft-unraid-upstream-9f5429a5-ed8548bc.tar has 371809792 bytes and SHA256 5a791362a4666ab74e8097070babc068150cdd4af7b6cbd87f07882dd410912d.
+The public template and icon required no catalog changes.
+
+The local development instance kept its volume, token, port, origins and limits.
+Health, authenticated MCP, the browser and read-only design reopen passed after
+replacement. The local Compose service was then stopped and retained. Two
+validated transfer archives, rollback, private backups, caches,
+toolchains and data volumes remain.
+
 ## 2026-12-28 fixed SolidCraft v0.76.0 release
 
 The [stable upstream release](https://github.com/tangency-labs/solidcraft/releases/tag/v0.76.0)
