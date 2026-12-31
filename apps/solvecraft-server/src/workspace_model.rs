@@ -262,10 +262,18 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     out.push(FileOperation::Write(path));
                 }
             }
-            "diagnostics.profile" | "motion.simulate" | "motion.load_case" => {
+            "diagnostics.profile" | "motion.simulate" | "motion.load_case" | "motion.motor_check" => {
                 let field = if id == "diagnostics.profile" { "trace" } else { "output_path" };
                 if let Some(output) = args.get(field).and_then(Value::as_str).filter(|path| !path.trim().is_empty()) {
                     let path = relative(root, output).ok_or("workspace output file name is not permitted")?;
+                    out.push(FileOperation::Write(path));
+                }
+            }
+            "inspect.parameter_variants" => {
+                out.push(FileOperation::ReadSources);
+                for path in args.pointer(crate::paths::VARIANT_EXPORT_PATHS).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str)
+                {
+                    let path = relative(root, path).ok_or("variant mesh output path is not permitted")?;
                     out.push(FileOperation::Write(path));
                 }
             }
@@ -372,6 +380,24 @@ pub fn check_revisions(root: &Path, status: &ModelStatus, ops: &[FileOperation],
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_reports_and_mesh_variants_preflight_all_outputs() {
+        let root = std::env::temp_dir();
+        let steps = json!([
+            {"id":"motion.motor_check","params":{"output_path":"motion/report.csv"}},
+            {"id":"inspect.parameter_variants","params":{"export":{"variant":"Wide","paths":["mesh/wide.stl","mesh/wide.3mf"]}}}
+        ]);
+        assert_eq!(
+            operations(&root, &batch(steps), Some("project.sc")).unwrap(),
+            vec![
+                FileOperation::Write("motion/report.csv".into()),
+                FileOperation::ReadSources,
+                FileOperation::Write("mesh/wide.stl".into()),
+                FileOperation::Write("mesh/wide.3mf".into())
+            ]
+        );
+    }
 
     #[test]
     fn frame_profile_sources_take_a_read_lease_only_for_files() {

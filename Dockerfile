@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 # Build locally; the runtime needs neither a display nor GPU access.
-FROM rust:1.99.1-bookworm AS toolchain
+FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS toolchain
 RUN apt-get update && apt-get install -y --no-install-recommends \
     clang pkg-config libxkbcommon-dev libwayland-dev libasound2-dev \
     libegl1-mesa-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN rustup target add wasm32-unknown-unknown && rustup component add rustfmt clippy
 WORKDIR /src
-# The Unraid image uses its validated compiler even when upstream pins a different one.
-ENV RUSTUP_TOOLCHAIN=1.99.1
+# Match the upstream release compiler required by the CADIR model dependency.
+ENV RUSTUP_TOOLCHAIN=1.100.1
 ENV CARGO_TARGET_DIR=/src/target
 ENV CARGO_BUILD_JOBS=4
 # CI supplies only the verified browser tools through this optional context.

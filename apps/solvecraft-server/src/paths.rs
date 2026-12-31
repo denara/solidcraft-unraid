@@ -5,6 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::Value;
 
 pub(crate) const DRAWING_TEMPLATE_EXT: &str = "scdwgt";
+pub(crate) const VARIANT_EXPORT_PATHS: &str = "/export/paths";
 
 pub fn resolve(root: &Path, name: &str) -> Result<PathBuf, String> {
     if name.is_empty() || name.len() > 1024 || name.contains(['\\', ':', '\0']) {
@@ -328,6 +329,9 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     // Library changes carry their own file effects; Gerber scans sibling files and plugin imports dispatch outside this gate.
                     return Err("desktop file-library and import commands are unavailable through the network gateway".into());
                 }
+                Some("file.locks") => {
+                    return Err("desktop file lock administration is unavailable through the network gateway".into());
+                }
                 Some(id) if id.starts_with("generator.") || id == "file.save_all" => {
                     return Err(
                         "desktop generators and automatic saves are unavailable through the network gateway; use an explicit project file".into()
@@ -356,6 +360,10 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some("file.split_step") => {
                     // The split creates a generated set of output files which cannot be revision-checked in advance.
                     return Err("multi-file STEP splitting is unavailable through the network gateway".into());
+                }
+                Some("file.export_parts") => {
+                    // Parts supply the names, so the gateway cannot preflight each destination and revision.
+                    return Err("multi-file STEP part export is unavailable through the network gateway; export to an explicit project path".into());
                 }
                 Some("doc.open") => check_open(object.get("params").unwrap_or(&Value::Null))?,
                 Some("file.save" | "file.save_as" | "file.package") => check_save(object.get("params").unwrap_or(&Value::Null))?,
@@ -397,12 +405,13 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some("sketch.replace" | "drawing.image.add" | "drawing.title_block.logo") => Some("file"),
                 Some("drawing.create") => Some("source"),
                 Some("sheet.export_dxf") => Some("profile"),
-                Some("motion.simulate" | "motion.load_case") => Some("output_path"),
+                Some("motion.simulate" | "motion.load_case" | "motion.motor_check") => Some("output_path"),
                 _ => None,
             };
             let command = object.get("command").and_then(Value::as_str);
             let picture = command == Some("inspect.compare_picture");
             let convert_stl = command == Some("file.stl_to_step");
+            let variants = command == Some("inspect.parameter_variants");
             let template = matches!(object.get("command").and_then(Value::as_str), Some("drawing.create" | "drawing.template.apply"));
             let render = object.get("command").and_then(Value::as_str).is_some_and(|id| id.starts_with("render."));
             let profile = object.get("command").and_then(Value::as_str) == Some("diagnostics.profile");
@@ -427,6 +436,16 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                     if convert_stl {
                         file_operand(root, params, "input")?;
                         file_operand(root, params, "output")?;
+                    }
+                    if variants && let Some(paths) = params.pointer_mut(VARIANT_EXPORT_PATHS).and_then(Value::as_array_mut) {
+                        if paths.len() > 2 {
+                            return Err("parameter variants can export at most two mesh files".into());
+                        }
+                        for item in paths {
+                            if let Some(name) = item.as_str() {
+                                *item = Value::String(resolve(root, name)?.to_string_lossy().into_owned());
+                            }
+                        }
                     }
                     if template
                         && params.get("template").and_then(Value::as_str).is_some_and(|value| {
@@ -464,6 +483,20 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn new_motion_and_variant_outputs_use_project_paths() {
+        let root = std::env::temp_dir();
+        let mut motor = json!({"id":"motion.motor_check","params":{"output_path":"results/motor.csv"}});
+        prepare_tool(&root, "call_command", &mut motor).unwrap();
+        assert_eq!(motor["params"]["output_path"], json!(root.join("results/motor.csv")));
+        let params = json!({"export":{"variant":"Wide","paths":["out/shape.stl","out/shape.3mf"]}});
+        let mut batch = json!({"commands":[{"id":"inspect.parameter_variants","params":params}]});
+        prepare_tool(&root, "batch", &mut batch).unwrap();
+        assert_eq!(batch["commands"][0]["params"]["export"]["paths"], json!([root.join("out/shape.stl"), root.join("out/shape.3mf")]));
+        batch["commands"][0]["params"]["export"]["paths"][1] = json!("../shape.3mf");
+        assert!(prepare_tool(&root, "batch", &mut batch).is_err());
+    }
 
     #[test]
     fn frame_profile_sources_use_project_relative_paths() {
@@ -813,6 +846,8 @@ mod tests {
             "MARKUP.IMAGE",
             "markup.delete",
             "drawing.template.import",
+            "FILE.EXPORT_PARTS",
+            "FILE.LOCKS",
         ] {
             let params = json!({"path":"example.zip","title":"Test report","report":"test-report"});
             let mut direct = json!({"command":id,"params":params});
