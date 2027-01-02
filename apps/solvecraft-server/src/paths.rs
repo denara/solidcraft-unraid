@@ -126,6 +126,9 @@ fn check_save(args: &Value) -> Result<(), String> {
     if args.get("sign").and_then(Value::as_bool) == Some(true) || args.get("signing_key").is_some_and(|key| !key.is_null()) {
         return Err("signing with local keys is unavailable through the network gateway".into());
     }
+    if args.get("create_folders").and_then(Value::as_bool) == Some(true) {
+        return Err("create the project folder in Workspace before saving through the network gateway".into());
+    }
     Ok(())
 }
 
@@ -321,11 +324,11 @@ fn commands(root: &Path, value: &mut Value, depth: usize) -> Result<(), String> 
                 Some(id) if id.eq_ignore_ascii_case("diagnostics.report_issue") || id.eq_ignore_ascii_case("diagnostics.report_issue_status") => {
                     return Err("desktop issue reporting is unavailable through the network gateway".into());
                 }
-                Some(id) if id.starts_with("library.") => {
+                Some(id) if id.starts_with("library.") || id.starts_with("weld.library.") => {
                     // Local library places, copies and inventory operate outside the project gate.
                     return Err("desktop library commands are unavailable through the network gateway".into());
                 }
-                Some("file.copy" | "file.move" | "file.trash" | "file.import" | "file.insert_gerber" | "file.gerber_files") => {
+                Some("file.list" | "file.copy" | "file.move" | "file.trash" | "file.import" | "file.insert_gerber" | "file.gerber_files") => {
                     // Library changes carry their own file effects; Gerber scans sibling files and plugin imports dispatch outside this gate.
                     return Err("desktop file-library and import commands are unavailable through the network gateway".into());
                 }
@@ -833,6 +836,7 @@ mod tests {
             "diagnostics.report_issue",
             "DIAGNOSTICS.REPORT_ISSUE_STATUS",
             "FILE.COPY",
+            "file.list",
             "file.move",
             "file.trash",
             "file.import",
@@ -841,6 +845,8 @@ mod tests {
             "library.places.list",
             "library.entry.copy",
             "LIBRARY.CREATE",
+            "weld.library.import",
+            "weld.library.export",
             "markup.list",
             "markup.add",
             "MARKUP.IMAGE",

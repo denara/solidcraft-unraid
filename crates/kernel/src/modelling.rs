@@ -20,7 +20,7 @@
 use solidcraft_kernel_api::record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use solidcraft_kernel_api::{
     Axis2, BoolOp, ChamferSide, DraftCorner, EndChamfer, ExtrudeSides, FilletTurn, FirstFace, FurtherSide, HeldBody, HeldKernel, Helix, Modelling,
-    OpKind, Primitive, RailFit, RevolveSides, ShortSides, Taper, ThickWall, TrimKeep,
+    OpKind, Primitive, RailFit, RevolveSides, ShellNotes, ShortSides, Taper, ThickWall, TrimKeep,
 };
 
 use crate::{Body, FaceSetRefusal, FaceSetTool, PathSeg, PointPath, Result, SplitTool, SweepOptions, Which, which};
@@ -527,20 +527,20 @@ pub fn chamfer_end(body: &Body, end: &EndChamfer) -> Result<Body> {
 /// # Errors
 /// The kernel's refusal (walls that cannot be offset that far).
 pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
-    shell_with_walls(b, open, thickness).map(|(made, _)| made)
+    shell_noted(b, open, thickness).map(|(made, _)| made)
 }
 
-/// [`shell`], with each place where a feature it left solid leaves the wall thicker than asked
-/// (solidcore's shell says so; another kernel's gives none).
+/// [`shell`], with what it made otherwise than asked: walls thicker than that, inside corners left
+/// sharp (solidcore's shell says so; another kernel's gives none).
 ///
 /// # Errors
 /// Those of [`shell`].
-pub fn shell_with_walls(b: &Body, open: &[Vec3], thickness: f64) -> Result<(Body, Vec<ThickWall>)> {
+pub fn shell_noted(b: &Body, open: &[Vec3], thickness: f64) -> Result<(Body, ShellNotes)> {
     if let Some(made) = held_body_as(b, OpKind::Shell, |k, h| k.shell(h, open, thickness), |made| adopt::shell(b, open, thickness, made)) {
-        return made.map(|made| (made, Vec::new()));
+        return made.map(|made| (made, ShellNotes::default()));
     }
     match which(OpKind::Shell) {
-        Which::Solidcore => crate::held_kernel::reran(OpKind::Shell.name(), || Solidcore.shell_with_walls(b, open, thickness)),
+        Which::Solidcore => crate::held_kernel::reran(OpKind::Shell.name(), || Solidcore.shell_noted(b, open, thickness)),
     }
 }
 
@@ -1561,6 +1561,13 @@ mod tests {
             strength: 1.0,
         };
         let surface = |body| crate::boundary_surface(&[side(body, 0.0), side(body, 10.0)], &[]);
+        // Its two edges each in the mirror plane they lie in themselves (#40202).
+        let mirrored = |body, y: f64| {
+            let edge = side(body, y);
+            let plane = Plane { origin: v(0.0, y, 0.0), x: v(1.0, 0.0, 0.0), y: v(0.0, 0.0, 1.0) };
+            BoundaryCurve { source: CurveSource::Mirrored { curve: Box::new(edge.source), plane: Some(plane) }, ..edge }
+        };
+        let square = |body| crate::boundary_surface(&[mirrored(body, 0.0), mirrored(body, 10.0)], &[]);
         let edge = [v(5.0, 0.0, 10.0)];
         let loft =
             |body| crate::closed_loft(&[ClosedLoftSection::Edges { body, edges: &edge }], [solidcraft_kernel_api::Continuity::G0; 2], [1.0; 2], 8);
@@ -1568,8 +1575,10 @@ mod tests {
         let mirror = [[-1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
         probe.run(|| {
             assert!((crate::measure::measure_mass(&surface(&own).unwrap()).unwrap().area - 100.0).abs() < 1e-6);
+            assert!((crate::measure::measure_mass(&square(&own).unwrap()).unwrap().area - 100.0).abs() < 1e-6);
             assert!(!loft(&own).is_err_and(|e| refused(&e)), "solidcore says itself what it thinks of one section");
             assert!(refused(&surface(&probes).unwrap_err()) && refused(&loft(&probes).unwrap_err()));
+            assert!(refused(&square(&probes).unwrap_err()), "a mirrored edge's body is held to it too");
             assert!(refused(&crate::transform_matrix(&probes, mirror).unwrap_err()));
             // Why a cut failed: solidcore is asked about its own body only.
             assert_eq!(crate::touch_on_plane(&own, &middle).unwrap(), None);
@@ -1582,6 +1591,7 @@ mod tests {
         });
         WorkKernel::solidcore().run(|| {
             assert!(refused(&surface(&probes).unwrap_err()) && refused(&loft(&probes).unwrap_err()));
+            assert!(refused(&square(&probes).unwrap_err()), "a mirrored edge's body is held to it too");
             assert!(refused(&crate::half_space_part(&probes, &middle, true).unwrap_err()));
             assert!(refused(&delete_faces(&probes, &[0]).unwrap_err()));
         });
@@ -1609,11 +1619,12 @@ mod tests {
         let parts = |b: &Body| crate::rounded_parts(b, v(0.0, 0.0, 0.0), v(10.0, 0.0, 0.0)).map(drop);
         let seams = |b: &Body| crate::seam_ends_set_apart(b).map(drop);
         let largest = |b: &Body| crate::chamfer_max_why(b, &[v(5.0, 0.0, 10.0)], 20.0, None).map(drop);
+        let largest_round = |b: &Body| crate::fillet_max_why(b, &[v(5.0, 0.0, 10.0)], 20.0, FilletTurn::Auto, None).map(drop);
         let largest_sides =
             |b: &Body| crate::chamfer_sides_max_why(b, &[v(5.0, 0.0, 10.0)], 20.0, crate::ChamferSide::Distance(20.0), true).map(drop);
         let rod = || crate::revolve_about_axis(Vec3::ZERO, v(0.0, 0.0, 1.0), &[[0.0, 0.0], [1.0, 0.0], [1.0, 2.0], [0.0, 2.0]]);
         let reduced = |b: &Body| crate::fillet_max_each_removing(b, &[v(5.0, 0.0, 10.0)], 20.0, FilletTurn::Auto, None).map(drop);
-        let makers: [(&str, &dyn Fn(&Body) -> Result<()>); 8] = [
+        let makers: [(&str, &dyn Fn(&Body) -> Result<()>); 9] = [
             ("fillet_max_each_removing", &reduced),
             ("weld", &weld),
             ("weld_among", &among),
@@ -1621,6 +1632,7 @@ mod tests {
             ("rounded_parts", &parts),
             ("seam_ends_set_apart", &seams),
             ("chamfer_max_why", &largest),
+            ("fillet_max_why", &largest_round),
             ("chamfer_sides_max_why", &largest_sides),
         ];
         probe.run(|| {

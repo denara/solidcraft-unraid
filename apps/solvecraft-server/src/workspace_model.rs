@@ -177,6 +177,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             | "file.export_stl"
             | "file.export_3mf"
             | "file.export_obj"
+            | "file.save_mesh"
             | "file.export_urdf"
             | "file.export_urdf_options"
             | "file.export_mjcf"
@@ -191,6 +192,19 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     "file.export_urdf" | "file.export_urdf_options" => Some("urdf"),
                     "file.export_mjcf" => Some("mjcf"),
                     "file.export_sdf" => Some("sdf"),
+                    "file.save_mesh" => {
+                        let requested = args.get("format").and_then(Value::as_str);
+                        let obj = requested.map_or_else(
+                            || {
+                                args.get("path")
+                                    .and_then(Value::as_str)
+                                    .and_then(|path| Path::new(path).extension())
+                                    .is_some_and(|ext| ext.eq_ignore_ascii_case("obj"))
+                            },
+                            |format| format.eq_ignore_ascii_case("obj"),
+                        );
+                        obj.then_some("obj")
+                    }
                     _ => args.get("format").and_then(Value::as_str).or_else(|| args.get("path").and_then(Value::as_str)),
                 };
                 if format.is_some_and(|format| format.rsplit('.').next().is_some_and(|ext| ext.eq_ignore_ascii_case("urdf"))) {
@@ -286,8 +300,26 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
                     out.push(FileOperation::Write(path));
                 }
             }
+            "assembly.bom" => {
+                let welds = args.get("welds").and_then(Value::as_bool) == Some(true);
+                if welds {
+                    out.push(FileOperation::ReadSources);
+                }
+                if let Some(path) = name(root, args)? {
+                    let csv = args.get("format").and_then(Value::as_str).map_or_else(
+                        || Path::new(&path).extension().is_some_and(|ext| ext.eq_ignore_ascii_case("csv")),
+                        |format| format.eq_ignore_ascii_case("csv"),
+                    );
+                    if welds && csv {
+                        let stem = Path::new(&path).with_extension("");
+                        let sibling = format!("{}-welds.csv", stem.display());
+                        let sibling = relative(root, &sibling).ok_or("weld bill of materials output file name is not permitted")?;
+                        out.push(FileOperation::Write(sibling));
+                    }
+                    out.push(FileOperation::Write(path));
+                }
+            }
             "component.extract"
-            | "file.save_mesh"
             | "render.export"
             | "motion.export"
             | "form.blend.export"
@@ -299,8 +331,7 @@ pub fn operations(root: &Path, message: &Value, current: Option<&str>) -> Result
             | "frame.export_cope_dxf"
             | "sheet.export_bend_table"
             | "file.export_view_dxf"
-            | "library.export"
-            | "assembly.bom" => {
+            | "library.export" => {
                 if let Some(path) = name(root, args)? {
                     out.push(FileOperation::Write(path));
                 }
@@ -459,7 +490,7 @@ mod tests {
                 vec![FileOperation::Write("Public/part.obj".into())]
             );
         }
-        for id in ["file.export", "file.export_obj"] {
+        for id in ["file.export", "file.export_obj", "file.save_mesh"] {
             let message = call(id, json!({"path":"Public/part.obj"}));
             let ops = operations(&root, &message, None).unwrap();
             assert_eq!(ops, vec![FileOperation::Write("Public/part.mtl".into()), FileOperation::Write("Public/part.obj".into())]);
@@ -722,7 +753,7 @@ mod tests {
         assert_eq!(model.loaded_revision, None);
     }
     #[test]
-    fn optional_upstream_bom_output_is_preflighted_as_one_revision_checked_file() {
+    fn bom_outputs_have_individual_revisions_and_weld_sources_share_the_read_gate() {
         let root = std::env::temp_dir();
         let call = |params| json!({"params":{"name":"execute","arguments":{"command":"assembly.bom","params":params}}});
         assert!(operations(&root, &call(json!({})), None).unwrap().is_empty());
@@ -730,6 +761,12 @@ mod tests {
         assert_eq!(operations(&root, &call(json!({"path":root.join("Public/bom.csv")})), None).unwrap(), expected);
         assert!(crate::projects::check_writes("Other", &expected).is_err());
         crate::projects::check_writes("Public", &expected).unwrap();
+        let expected =
+            vec![FileOperation::ReadSources, FileOperation::Write("Public/bom-welds.csv".into()), FileOperation::Write("Public/bom.output".into())];
+        let csv = call(json!({"path":"Public/bom.output","welds":true,"format":"CSV"}));
+        assert_eq!(operations(&root, &csv, None).unwrap(), expected);
+        let json = call(json!({"path":"Public/bom.csv","welds":true,"format":"JSON"}));
+        assert_eq!(operations(&root, &json, None).unwrap(), vec![FileOperation::ReadSources, FileOperation::Write("Public/bom.csv".into())]);
     }
     #[test]
     fn linked_source_reads_take_the_gate_without_blessing_existing_output_revisions() {
